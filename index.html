@@ -76,9 +76,11 @@ header{display:flex; align-items:center; gap:10px; padding:10px 0 0}
 .meter{display:flex; align-items:baseline; gap:8px; font-size:12.5px; color:var(--ink-soft)}
 .meter b{font-family:"Spline Sans Mono",monospace; font-size:15px; font-weight:600;
   color:var(--kata); font-variant-numeric:tabular-nums}
-.track{height:5px; background:var(--grid-soft); border-radius:99px; overflow:hidden; margin-top:6px}
-.track i{display:block; height:100%; background:var(--kata); border-radius:99px;
-  transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.track{position:relative; height:6px; background:var(--grid-soft); border-radius:99px;
+  overflow:hidden; margin-top:6px}
+.track i{position:absolute; left:0; top:0; height:100%; border-radius:99px;
+  background:var(--kata); transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#m-claim{opacity:.32}
 
 /* ── 卡片 ───────────────────────────── */
 .card{
@@ -150,6 +152,17 @@ header{display:flex; align-items:center; gap:10px; padding:10px 0 0}
 
 /* ── 按鈕列 ─────────────────────────── */
 .acts{display:flex; gap:10px; position:sticky; bottom:10px; z-index:5}
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%}
+.opt{min-height:54px; border-radius:11px; border:1px solid var(--grid-soft);
+  background:var(--card); display:flex; align-items:center; justify-content:center; gap:7px;
+  font-family:"Spline Sans Mono",monospace; font-size:15px; font-weight:600; color:var(--ink);
+  transition:transform .08s}
+.opt:active{transform:scale(.97)}
+.opt kbd{font-size:9.5px; color:var(--ink-faint); font-weight:400}
+.genko.hide-r .r{visibility:hidden}
+.verdict{margin:16px 0 0; font-size:15px; font-weight:500; text-align:center}
+.verdict.ok{color:var(--kata)}
+.verdict.ng{color:var(--warn)}
 .acts::before{content:""; position:absolute; inset:-10px -16px -14px; z-index:-1;
   background:linear-gradient(to bottom, transparent, var(--paper) 42%)}
 .btn{
@@ -187,13 +200,17 @@ details.panel[open]>summary::after{content:"－"}
 .g.blank{opacity:.3}
 .g.met{border-color:var(--grid)}
 .g.met u{color:var(--ink-soft)}
-.g.lit{background:var(--kata-bg); border-color:var(--kata)}
-.g.lit u{color:var(--kata); font-weight:600}
-.g.lit s{color:var(--kata); opacity:.85}
+.g.claim{background:var(--kata-bg); border-color:var(--grid)}
+.g.claim u{color:var(--kata); opacity:.75}
+.g.claim s{color:var(--kata); opacity:.6}
+.g.lit{background:var(--kata); border-color:var(--kata)}
+.g.lit u{color:#fff; font-weight:600}
+.g.lit s{color:#fff; opacity:.8}
 .legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:13px; font-size:11.5px; color:var(--ink-soft)}
 .legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px;
   vertical-align:-1px; border:1px solid var(--grid-soft)}
-.legend i.l{background:var(--kata-bg); border-color:var(--kata)}
+.legend i.f{background:var(--kata); border-color:var(--kata)}
+.legend i.l{background:var(--kata-bg); border-color:var(--grid)}
 .legend i.m{border-color:var(--grid)}
 
 /* ── 設定 / 匯出 ─────────────────────── */
@@ -223,9 +240,9 @@ footer{font-size:11px; color:var(--ink-faint); text-align:center; line-height:1.
 
   <div>
     <div class="meter">
-      這些詞用到 <span id="m-all">0</span> 個音，你已經認得 <b id="m-lit">0</b> 個
+      <span id="m-all">0</span> 個音裡，你考過 <b id="m-lit">0</b> 個<span id="m-extra"></span>
     </div>
-    <div class="track"><i id="m-bar" style="width:0%"></i></div>
+    <div class="track"><i id="m-claim" style="width:0%"></i><i id="m-bar" style="width:0%"></i></div>
   </div>
 
   <div class="card" id="card"></div>
@@ -236,8 +253,9 @@ footer{font-size:11px; color:var(--ink-faint); text-align:center; line-height:1.
     <summary>你點亮的五十音</summary>
     <div class="panel-body" id="goj"></div>
     <div class="legend">
-      <span><i class="l"></i>認得了</span>
-      <span><i class="m"></i>見過，還沒認得</span>
+      <span><i class="f"></i>考過了</span>
+      <span><i class="l"></i>說認得，還沒考</span>
+      <span><i class="m"></i>見過</span>
       <span><i></i>還沒出現</span>
     </div>
   </details>
@@ -253,7 +271,7 @@ footer{font-size:11px; color:var(--ink-faint); text-align:center; line-height:1.
   </details>
 
   <footer>
-    不背五十音圖。只看你早就聽熟的詞，<br>認得一個詞，它裡面的音自己亮起來。
+    不背五十音圖。只看你早就聽熟的詞，<br>同一個詞連過三關，它裡面的音才正式點亮。
   </footer>
 </div>
 
@@ -564,26 +582,26 @@ async function initSync(){
 const MASTER = 3;             // 連續認得 3 次 = 這個詞畢業
 const recent = [];            // 最近看過的，避免連莊
 
-function litKana(){
-  const lit = new Set();
+const BY_KEY = {};
+WORDS.forEach(w => BY_KEY[w.w] = w);
+
+/* 假名的三種狀態（由弱到強）：
+   met    見過      —— 出現在某個你看過的詞裡
+   claim  說認得    —— 出現在某個你按過「認得了」的詞裡
+   lit    考過了    —— 出現在某個通過畢業考的詞裡。這個才算數。 */
+function kanaSet(pred){
+  const out = new Set();
   for (const key in state.w){
-    if (state.w[key].g >= 1){
-      const wd = WORDS.find(x => x.w === key);
-      if (wd) wd.bases.forEach(b => lit.add(b));
+    if (pred(state.w[key])){
+      const wd = BY_KEY[key];
+      if (wd) wd.bases.forEach(b => out.add(b));
     }
   }
-  return lit;
+  return out;
 }
-function metKana(){
-  const met = new Set();
-  for (const key in state.w){
-    if (state.w[key].s >= 1){
-      const wd = WORDS.find(x => x.w === key);
-      if (wd) wd.bases.forEach(b => met.add(b));
-    }
-  }
-  return met;
-}
+const litKana   = () => kanaSet(st => st.g >= MASTER);
+const claimKana = () => kanaSet(st => st.g >= 1);
+const metKana   = () => kanaSet(st => st.s >= 1);
 
 let sinceNew = 0;
 function pickNext(){
@@ -599,11 +617,8 @@ function pickNext(){
   // 新詞排序：短的先（起步好爬），但「帶進很多新音」的長詞可以插隊
   const cost = w => w.u.length - w.bases.filter(x => !lit.has(x)).length * 0.8;
   fresh.sort((a, b) => cost(a) - cost(b) || a.u.length - b.u.length);
-  // 複習排序：最久沒看的、以及上次答錯的排前面
-  due.sort((a, b) => {
-    const sa = wordState(a.w), sb = wordState(b.w);
-    return (sa.g - sb.g) || (sa.t - sb.t);
-  });
+  // 複習排序：最久沒看的先（含等著考畢業考的）
+  due.sort((a, b) => wordState(a.w).t - wordState(b.w).t);
 
   // 兩題複習夾一題新詞，讓新的音一直進來
   const wantNew = sinceNew >= 2 || due.length === 0;
@@ -650,7 +665,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c =>
 
 const cardEl  = document.getElementById("card");
 const actsEl  = document.getElementById("acts");
-let current = null, revealed = false;
+let current = null;
+let mode = "front";              // front | back | exam | result
+let examCorrect = null;
 
 function romajiBar(wd){
   return wd.u.map((u, i) =>
@@ -658,8 +675,18 @@ function romajiBar(wd){
   ).join("");
 }
 
+/* 原稿用紙格子。showR = 要不要在格子下面寫羅馬拼音 */
+function genkoHtml(wd){
+  return '<div class="genko">' + wd.u.map((u, i) =>
+    '<div class="cell' + (u.sm ? " small" : "") + '" style="animation-delay:' + (i * 55) + 'ms">' +
+      '<div class="box"><u>' + esc(u.k) + "</u></div>" +
+      '<div class="r">' + esc(u.r || "·") + "</div>" +
+    "</div>"
+  ).join("") + "</div>";
+}
+
 function renderFront(){
-  revealed = false;
+  mode = "front";
   cardEl.innerHTML =
     '<div class="eyebrow">聽過的音</div>' +
     '<div class="subs">' + romajiBar(current) + "</div>" +
@@ -680,24 +707,21 @@ function renderFront(){
 }
 
 function renderBack(){
-  revealed = true;
+  mode = "back";
   const lit = litKana();
-  const cells = current.u.map((u, i) =>
-    '<div class="cell' + (u.sm ? " small" : "") + '" style="animation-delay:' + (i * 55) + 'ms">' +
-      '<div class="box"><u>' + esc(u.k) + "</u></div>" +
-      '<div class="r">' + esc(u.r || "·") + "</div>" +
-    "</div>"
-  ).join("");
+  const st = wordState(current.w);
 
   const newOnes = current.bases.filter(b => !lit.has(b));
   const tags = [ '<span class="tag">' + esc(current.t) + "</span>" ]
+    .concat(st.g >= MASTER - 2
+      ? [ '<span class="tag lit">再認得一次就考畢業考</span>' ]
+      : [])
     .concat(newOnes.length
-      ? [ '<span class="tag lit">這張會點亮 ' + newOnes.length + " 個新音</span>" ]
+      ? [ '<span class="tag">畢業能點亮 ' + newOnes.length + " 個新音</span>" ]
       : []);
 
   cardEl.innerHTML =
-    '<div class="eyebrow">寫出來的樣子</div>' +
-    '<div class="genko">' + cells + "</div>" +
+    '<div class="eyebrow">寫出來的樣子</div>' + genkoHtml(current) +
     (current.w !== current.k
       ? '<div class="written">' + esc(current.w) + "</div>"
       : "") +
@@ -713,9 +737,98 @@ function renderBack(){
   speak(current.k);
 }
 
-function reveal(){ if (!revealed) renderBack(); }
+function reveal(){ if (mode === "front") renderBack(); }
+
+/* ── 畢業考 ──────────────────────────────────────────
+   一個詞連續自評「認得」MASTER-1 次之後，下次出現改考它：
+   只給假名，不給拼音，四選一。答對才正式點亮，答錯打回第一關。 */
+
+/* 干擾選項：把正確讀音的其中一個音節換成「同子音不同母音」或
+   「同母音不同子音」的鄰居。逼她逐字讀，而不是認詞形。 */
+function neighbours(r){
+  if (!r || r.length < 1) return [];
+  const vowel = r.slice(-1), cons = r.slice(0, -1);
+  const out = [];
+  for (const k in R){
+    const rr = R[k];
+    if (rr === r) continue;
+    if (rr.slice(0, -1) === cons || rr.slice(-1) === vowel) out.push(rr);
+  }
+  return [...new Set(out)];
+}
+function distractors(wd, n){
+  const base = wd.u.map(u => u.r);
+  const swappable = base.map((_, i) => i).filter(i => wd.u[i].base && neighbours(base[i]).length);
+  const out = new Set();
+  let guard = 0;
+  while (out.size < n && guard++ < 300 && swappable.length){
+    const arr = [...base];
+    const i = swappable[Math.floor(Math.random() * swappable.length)];
+    const nb = neighbours(base[i]);
+    arr[i] = nb[Math.floor(Math.random() * nb.length)];
+    const joined = arr.join("·");
+    if (joined !== base.join("·")) out.add(joined);
+  }
+  return [...out];
+}
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+
+function renderExam(){
+  mode = "exam";
+  examCorrect = current.u.map(u => u.r).join("·");
+  const opts = shuffle([examCorrect, ...distractors(current, 3)]);
+
+  cardEl.innerHTML =
+    '<div class="eyebrow">畢業考</div>' +
+    genkoHtml(current).replace('class="genko"', 'class="genko hide-r"') +
+    '<div class="ask">這幾個字怎麼唸？<br>答對了，它裡面的音才正式點亮。</div>';
+
+  actsEl.innerHTML = '<div class="opts">' + opts.map((o, i) =>
+    '<button class="opt" data-r="' + esc(o) + '"><span>' + esc(o) + "</span>" +
+    "<kbd>" + (i + 1) + "</kbd></button>"
+  ).join("") + "</div>";
+
+  [...actsEl.querySelectorAll(".opt")].forEach(b => {
+    b.onclick = () => answerExam(b.dataset.r);
+  });
+  // 考試時不出聲——不然用聽的就過關了
+}
+
+function answerExam(chosen){
+  if (mode !== "exam") return;
+  const ok = chosen === examCorrect;
+  const key = current.w, st = wordState(key);
+  state.w[key] = { s: st.s + 1, g: ok ? MASTER : 0, t: Date.now() };
+  save();
+  paintMeter(); paintGojuon();
+
+  mode = "result";
+
+  cardEl.innerHTML =
+    '<div class="eyebrow">' + (ok ? "畢業了" : "再一輪") + "</div>" +
+    genkoHtml(current) +
+    (current.w !== current.k ? '<div class="written">' + esc(current.w) + "</div>" : "") +
+    '<div class="mean">' + esc(current.m) + "</div>" +
+    '<div class="verdict ' + (ok ? "ok" : "ng") + '">' +
+      (ok ? "✓ 這個詞過了" : "✗ 正確是 " + esc(examCorrect)) + "</div>" +
+    '<div class="note">' + (ok
+      ? "它裡面的音正式點亮了。"
+      : "沒關係，這個詞回到第一關重走一次。") + "</div>";
+
+  actsEl.innerHTML = '<button class="btn primary" id="nx">下一張<kbd>空白鍵</kbd></button>';
+  document.getElementById("nx").onclick = nextCard;
+  speak(current.k);
+}
+
+/* 下一張：該考就考，不然照常翻卡 */
+function nextCard(){
+  current = pickNext();
+  if (wordState(current.w).g === MASTER - 1) renderExam();
+  else renderFront();
+}
 
 function grade(ok){
+  if (mode !== "back") return;
   const key = current.w;
   const st = wordState(key);
   state.w[key] = {
@@ -725,18 +838,21 @@ function grade(ok){
   };
   save();
   paintMeter(); paintGojuon();
-  current = pickNext();
-  renderFront();
+  nextCard();
 }
 
 /* 進度數字 */
 function paintMeter(){
-  const lit = litKana();
-  const n = CORPUS_KANA.filter(k => lit.has(k)).length;
-  document.getElementById("m-lit").textContent = n;
-  document.getElementById("m-all").textContent = CORPUS_KANA.length;
-  document.getElementById("m-bar").style.width =
-    (CORPUS_KANA.length ? (n / CORPUS_KANA.length * 100) : 0) + "%";
+  const lit = litKana(), claim = claimKana();
+  const total = CORPUS_KANA.length;
+  const nLit = CORPUS_KANA.filter(k => lit.has(k)).length;
+  const nClaim = CORPUS_KANA.filter(k => claim.has(k)).length;   // 含已考過的
+  document.getElementById("m-lit").textContent = nLit;
+  document.getElementById("m-all").textContent = total;
+  document.getElementById("m-extra").textContent =
+    nClaim > nLit ? "，另外 " + (nClaim - nLit) + " 個等著考" : "";
+  document.getElementById("m-bar").style.width   = (total ? nLit / total * 100 : 0) + "%";
+  document.getElementById("m-claim").style.width = (total ? nClaim / total * 100 : 0) + "%";
 }
 
 /* 五十音面板 */
@@ -750,18 +866,18 @@ const DAKUON = [
   ["が","ぎ","ぐ","げ","ご"],["ざ","じ","ず","ぜ","ぞ"],["だ","ぢ","づ","で","ど"],
   ["ば","び","ぶ","べ","ぼ"],["ぱ","ぴ","ぷ","ぺ","ぽ"]
 ];
-function gridHtml(rows, lit, met){
+function gridHtml(rows, lit, claim, met){
   return '<div class="gojuon">' + rows.flat().map(c => {
     if (!c) return '<div class="g blank"></div>';
-    const cls = lit.has(c) ? "lit" : (met.has(c) ? "met" : "blank");
+    const cls = lit.has(c) ? "lit" : claim.has(c) ? "claim" : met.has(c) ? "met" : "blank";
     return '<div class="g ' + cls + '"><u>' + esc(c) + "</u><s>" + esc(R[c]) + "</s></div>";
   }).join("") + "</div>";
 }
 function paintGojuon(){
-  const lit = litKana(), met = metKana();
+  const lit = litKana(), claim = claimKana(), met = metKana();
   document.getElementById("goj").innerHTML =
-    '<div class="row-label">清音</div>' + gridHtml(SEION, lit, met) +
-    '<div class="row-label">濁音・半濁音</div>' + gridHtml(DAKUON, lit, met);
+    '<div class="row-label">清音</div>' + gridHtml(SEION, lit, claim, met) +
+    '<div class="row-label">濁音・半濁音</div>' + gridHtml(DAKUON, lit, claim, met);
 }
 
 /* 聲音開關 */
@@ -774,8 +890,8 @@ function toggleSound(on){
 }
 document.getElementById("snd").onclick = () => {
   toggleSound(!soundOn);
-  if (soundOn && current) speak(current.k);
-  if (!revealed && current) renderFront();
+  if (soundOn && current && mode !== "exam") speak(current.k);
+  if (mode === "front" && current) renderFront();
 };
 
 /* 深淺色 */
@@ -835,19 +951,25 @@ document.getElementById("rst").onclick = () => {
   if (!confirm("全部重來？所有認得的音都會歸零，而且救不回來。")) return;
   state = { v:1, w:{}, upd:Date.now() };
   save(); paintMeter(); paintGojuon();
-  current = pickNext(); renderFront();
+  nextCard();
 };
 
 /* 鍵盤（電腦） */
 addEventListener("keydown", e => {
-  if (e.target.matches("input,textarea")) return;
-  if (e.key === " " || e.key === "Enter"){
-    if (!revealed){ e.preventDefault(); reveal(); }
-  } else if (revealed && (e.key === "1" || e.key === "ArrowRight")){
+  if (e.target && e.target.matches && e.target.matches("input,textarea")) return;
+  const k = e.key;
+  if (k === " " || k === "Enter"){
+    if (mode === "front"){ e.preventDefault(); reveal(); }
+    else if (mode === "result"){ e.preventDefault(); nextCard(); }
+  } else if (mode === "back" && (k === "1" || k === "ArrowRight")){
     e.preventDefault(); grade(true);
-  } else if (revealed && (e.key === "2" || e.key === "ArrowLeft")){
+  } else if (mode === "back" && (k === "2" || k === "ArrowLeft")){
     e.preventDefault(); grade(false);
-  } else if (e.key.toLowerCase() === "s"){
+  } else if (mode === "exam" && /^[1-4]$/.test(k)){
+    e.preventDefault();
+    const b = actsEl.querySelectorAll(".opt")[+k - 1];
+    if (b) b.click();
+  } else if (k.toLowerCase() === "s"){
     document.getElementById("snd").click();
   }
 });
@@ -858,7 +980,6 @@ try{ if (localStorage.getItem(LS_KEY + "-snd") === "1") soundOn = true; }catch(e
 toggleSound(soundOn);
 paintMeter();
 paintGojuon();
-current = pickNext();
-renderFront();
+nextCard();
 initSync();
 </script>
