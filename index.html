@@ -1,0 +1,863 @@
+<meta charset="utf-8">
+<title>原來這樣寫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  /* 原稿用紙：紙、墨、格線 */
+  --paper:      #EFF2EE;
+  --paper-2:    #E4E9E3;
+  --card:       #FAFBF8;
+  --ink:        #1C2420;
+  --ink-soft:   #5A6660;
+  --ink-faint:  #8C978F;
+  --grid:       #9FB6A6;
+  --grid-soft:  #C8D6CB;
+  /* 音＝字幕黃（她已經有的）；形＝原稿紙印刷綠（她正在拿到的） */
+  --oto:        #A8761A;
+  --oto-bg:     #F7EBCE;
+  --kata:       #2F6E52;
+  --kata-bg:    #DDEBE2;
+  --warn:       #9A4B2E;
+  --shadow:     0 1px 0 rgba(28,36,32,.06), 0 8px 24px -16px rgba(28,36,32,.45);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:     #131A16;
+    --paper-2:   #0D1310;
+    --card:      #1C2521;
+    --ink:       #E7EDE8;
+    --ink-soft:  #9DAAA2;
+    --ink-faint: #6A7872;
+    --grid:      #3C4C43;
+    --grid-soft: #2A3730;
+    --oto:       #E8BC4A;
+    --oto-bg:    #3A2F13;
+    --kata:      #6FBE93;
+    --kata-bg:   #17332483;
+    --warn:      #D98468;
+    --shadow:    0 1px 0 rgba(0,0,0,.3), 0 10px 28px -18px #000;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131A16; --paper-2:#0D1310; --card:#1C2521;
+  --ink:#E7EDE8; --ink-soft:#9DAAA2; --ink-faint:#6A7872;
+  --grid:#3C4C43; --grid-soft:#2A3730;
+  --oto:#E8BC4A; --oto-bg:#3A2F13; --kata:#6FBE93; --kata-bg:#173324;
+  --warn:#D98468; --shadow:0 1px 0 rgba(0,0,0,.3), 0 10px 28px -18px #000;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Hiragino Sans TC",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
+:focus-visible{outline:2px solid var(--kata); outline-offset:3px; border-radius:4px}
+
+.wrap{max-width:620px; margin:0 auto; padding:0 16px 24px;
+  min-height:100svh; display:flex; flex-direction:column; gap:14px}
+
+/* ── 頁首 ───────────────────────────── */
+header{display:flex; align-items:center; gap:10px; padding:14px 0 2px}
+.brand{font-family:"Klee One",serif; font-size:19px; font-weight:600; letter-spacing:.02em; white-space:nowrap}
+.brand small{display:block; font-family:"Spline Sans Mono",monospace; font-size:9.5px;
+  letter-spacing:.18em; color:var(--ink-faint); text-transform:uppercase; font-weight:500; margin-top:1px}
+.hgap{flex:1}
+.iconbtn{width:38px; height:38px; display:grid; place-items:center; border-radius:10px;
+  font-size:16px; color:var(--ink-soft); background:var(--card); border:1px solid var(--grid-soft)}
+.iconbtn[aria-pressed="true"]{color:var(--oto); border-color:var(--oto); background:var(--oto-bg)}
+
+/* ── 進度條 ─────────────────────────── */
+.meter{display:flex; align-items:baseline; gap:8px; font-size:12.5px; color:var(--ink-soft)}
+.meter b{font-family:"Spline Sans Mono",monospace; font-size:15px; font-weight:600;
+  color:var(--kata); font-variant-numeric:tabular-nums}
+.track{height:5px; background:var(--grid-soft); border-radius:99px; overflow:hidden; margin-top:6px}
+.track i{display:block; height:100%; background:var(--kata); border-radius:99px;
+  transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+/* ── 卡片 ───────────────────────────── */
+.card{
+  background:var(--card); border:1px solid var(--grid-soft); border-radius:14px;
+  box-shadow:var(--shadow); padding:22px 18px 20px;
+  display:flex; flex-direction:column; align-items:center; gap:0;
+  flex:0 0 auto; justify-content:center; min-height:min(52svh,400px);
+}
+.eyebrow{font-family:"Spline Sans Mono",monospace; font-size:10px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--ink-faint); font-weight:500}
+
+/* 字幕條：音 */
+.subs{
+  margin:16px 0 0; padding:11px 16px; border-radius:7px;
+  background:var(--oto-bg); border-left:3px solid var(--oto);
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0 2px;
+  max-width:100%;
+}
+.subs span{font-family:"Spline Sans Mono",monospace; font-size:clamp(23px,7.4vw,34px);
+  font-weight:600; color:var(--oto); letter-spacing:.01em}
+.subs span.sep{color:var(--oto); opacity:.4; font-weight:400; padding:0 1px}
+
+.ask{margin:16px 0 0; font-size:14px; color:var(--ink-soft); text-align:center; line-height:1.65;
+  max-width:30ch; text-wrap:balance}
+
+.play{margin:18px 0 0; display:flex; align-items:center; gap:9px;
+  padding:11px 20px; border-radius:99px; border:1px solid var(--oto);
+  color:var(--oto); font-size:14px; font-weight:500; background:transparent}
+.play:active{background:var(--oto-bg)}
+.play.off{border-color:var(--grid-soft); color:var(--ink-faint)}
+
+/* 原稿用紙格子：形 */
+.genko{display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:4px 0 0}
+.cell{
+  width:clamp(50px,15vw,62px); display:flex; flex-direction:column; align-items:center;
+  animation:write .34s cubic-bezier(.2,.8,.3,1) both;
+}
+.cell .box{
+  width:100%; aspect-ratio:1; display:grid; place-items:center;
+  border:1px solid var(--grid); border-radius:3px; background:transparent;
+  position:relative; overflow:hidden;
+}
+/* 原稿用紙的十字虛線 */
+.cell .box::before,.cell .box::after{
+  content:""; position:absolute; background:var(--grid-soft);
+}
+.cell .box::before{left:50%; top:8%; bottom:8%; width:1px; transform:translateX(-.5px)}
+.cell .box::after{top:50%; left:8%; right:8%; height:1px; transform:translateY(-.5px)}
+.cell .box u{
+  font-family:"Klee One","Hiragino Sans",serif; font-style:normal; text-decoration:none;
+  font-size:clamp(28px,8.6vw,36px); font-weight:600; color:var(--ink); line-height:1; z-index:1;
+}
+.cell.small .box u{font-size:clamp(20px,6vw,25px); color:var(--ink-soft)}
+.cell .r{font-family:"Spline Sans Mono",monospace; font-size:11px; font-weight:500;
+  color:var(--oto); margin-top:5px; letter-spacing:.02em}
+@keyframes write{from{opacity:0; transform:translateY(5px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){ .cell{animation:none} .track i{transition:none} }
+
+.written{font-family:"Klee One","Hiragino Sans",serif; font-size:clamp(26px,7.6vw,33px);
+  font-weight:600; margin:18px 0 0; text-align:center; line-height:1.3}
+.mean{margin:7px 0 0; font-size:17px; font-weight:500; text-align:center; text-wrap:balance}
+.note{margin:12px 0 0; font-size:13px; line-height:1.7; color:var(--ink-soft);
+  text-align:center; max-width:34ch; text-wrap:balance}
+.note em{font-style:normal; color:var(--warn); font-weight:500}
+.tagline{margin:14px 0 0; display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+.tag{font-size:11px; padding:3px 9px; border-radius:99px; background:var(--paper-2);
+  color:var(--ink-soft); border:1px solid var(--grid-soft)}
+.tag.lit{background:var(--kata-bg); color:var(--kata); border-color:var(--kata)}
+
+/* ── 按鈕列 ─────────────────────────── */
+.acts{display:flex; gap:10px}
+.btn{
+  flex:1; min-height:58px; border-radius:12px; font-size:16px; font-weight:500;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  border:1px solid var(--grid-soft); background:var(--card); color:var(--ink);
+  transition:transform .08s;
+}
+.btn:active{transform:scale(.985)}
+.btn kbd{font-family:"Spline Sans Mono",monospace; font-size:10px; color:var(--ink-faint);
+  letter-spacing:.08em; font-weight:400}
+.btn.primary{background:var(--kata); color:#fff; border-color:var(--kata)}
+.btn.primary kbd{color:rgba(255,255,255,.72)}
+.btn.good{border-color:var(--kata); color:var(--kata); background:var(--kata-bg)}
+.btn.good kbd{color:var(--kata); opacity:.7}
+
+/* ── 五十音面板 ──────────────────────── */
+details.panel{border:1px solid var(--grid-soft); border-radius:12px; background:var(--card)}
+details.panel>summary{list-style:none; cursor:pointer; padding:13px 16px;
+  display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"＋"; margin-left:auto; color:var(--ink-faint);
+  font-family:"Spline Sans Mono",monospace}
+details.panel[open]>summary::after{content:"－"}
+.panel-body{padding:0 12px 16px}
+.row-label{font-family:"Spline Sans Mono",monospace; font-size:10px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--ink-faint); margin:10px 0 7px; font-weight:500}
+.gojuon{display:grid; grid-template-columns:repeat(5,1fr); gap:4px}
+.g{aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  border:1px solid var(--grid-soft); border-radius:4px; background:transparent; gap:1px}
+.g u{font-family:"Klee One","Hiragino Sans",serif; font-style:normal; text-decoration:none;
+  font-size:clamp(15px,4.6vw,19px); color:var(--ink-faint); line-height:1}
+.g s{font-family:"Spline Sans Mono",monospace; font-size:8.5px; text-decoration:none;
+  color:var(--ink-faint); letter-spacing:.02em}
+.g.blank{opacity:.3}
+.g.met{border-color:var(--grid)}
+.g.met u{color:var(--ink-soft)}
+.g.lit{background:var(--kata-bg); border-color:var(--kata)}
+.g.lit u{color:var(--kata); font-weight:600}
+.g.lit s{color:var(--kata); opacity:.85}
+.legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:13px; font-size:11.5px; color:var(--ink-soft)}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px;
+  vertical-align:-1px; border:1px solid var(--grid-soft)}
+.legend i.l{background:var(--kata-bg); border-color:var(--kata)}
+.legend i.m{border-color:var(--grid)}
+
+/* ── 設定 / 匯出 ─────────────────────── */
+.tools{display:flex; flex-wrap:wrap; gap:8px; padding:0 12px 16px}
+.tool{padding:9px 14px; border-radius:9px; border:1px solid var(--grid-soft);
+  background:transparent; font-size:13px; color:var(--ink-soft)}
+.tool.danger{color:var(--warn); border-color:var(--warn)}
+.sync{padding:0 16px 14px; font-size:12px; color:var(--ink-faint); line-height:1.7}
+.sync b{color:var(--kata); font-weight:500}
+
+footer{font-size:11.5px; color:var(--ink-faint); text-align:center; line-height:1.8; padding:2px 0 8px}
+
+@media (min-width:760px){
+  .wrap{max-width:700px}
+  .card{padding:30px 26px 26px; min-height:340px}
+  .acts .btn{min-height:52px}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">原來這樣寫<small>oto → katachi</small></div>
+    <div class="hgap"></div>
+    <button class="iconbtn" id="snd" aria-pressed="false" title="日語朗讀（預設關）">🔇</button>
+    <button class="iconbtn" id="thm" title="切換深／淺色">◐</button>
+  </header>
+
+  <div>
+    <div class="meter">
+      這些詞用到 <span id="m-all">0</span> 個音，你已經認得 <b id="m-lit">0</b> 個
+    </div>
+    <div class="track"><i id="m-bar" style="width:0%"></i></div>
+  </div>
+
+  <div class="card" id="card"></div>
+
+  <div class="acts" id="acts"></div>
+
+  <details class="panel" id="panel">
+    <summary>你點亮的五十音</summary>
+    <div class="panel-body" id="goj"></div>
+    <div class="legend">
+      <span><i class="l"></i>認得了</span>
+      <span><i class="m"></i>見過，還沒認得</span>
+      <span><i></i>還沒出現</span>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>進度與資料</summary>
+    <div class="sync" id="sync">進度存在這台裝置的瀏覽器裡。</div>
+    <div class="tools">
+      <button class="tool" id="exp">匯出進度檔</button>
+      <button class="tool" id="imp">匯入進度檔</button>
+      <button class="tool danger" id="rst">全部重來</button>
+    </div>
+  </details>
+
+  <footer>
+    不背五十音圖。只看你早就聽熟的詞，<br>認得一個詞，它裡面的音自己亮起來。
+  </footer>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   第 1 層：詞庫
+   w = 寫出來的樣子   k = 假名讀法   m = 中文   t = 分類
+   n = 備註（只寫確定為真的語言事實，不編造出處）
+   fix = 特例讀音：{假名單位索引: 羅馬拼音}
+   ══════════════════════════════════════════════════════ */
+const WORDS = [
+/* —— 口癖・反應 —— */
+{w:"やばい",k:"やばい",m:"糟了／超讚",t:"口癖",n:"同一個詞兩種相反的意思，全看語氣。"},
+{w:"すごい",k:"すごい",m:"厲害",t:"口癖"},
+{w:"うそ",k:"うそ",m:"騙人吧",t:"口癖",n:"漢字寫「嘘」。驚訝時喊的，不是真的在罵人說謊。"},
+{w:"本当",k:"ほんとう",m:"真的",t:"口癖",n:"口語常縮成「ほんと」。"},
+{w:"だめ",k:"だめ",m:"不行",t:"口癖"},
+{w:"違う",k:"ちがう",m:"不對",t:"口癖",n:"漢字「違」＝繁中的「不一樣」，用來否定「你說錯了」。"},
+{w:"分かった",k:"わかった",m:"懂了",t:"口癖"},
+{w:"知らない",k:"しらない",m:"不知道／我不管",t:"口癖"},
+{w:"別に",k:"べつに",m:"沒什麼",t:"口癖",n:"被問心情時的標準敷衍。"},
+{w:"多分",k:"たぶん",m:"大概",t:"口癖"},
+{w:"やっぱり",k:"やっぱり",m:"果然",t:"口癖"},
+{w:"全然",k:"ぜんぜん",m:"完全（不）",t:"口癖"},
+{w:"もちろん",k:"もちろん",m:"當然",t:"口癖"},
+{w:"ちょっと",k:"ちょっと",m:"等一下／有點",t:"口癖",n:"中間那個小小的「っ」不發音，是一個停頓。"},
+{w:"何で",k:"なんで",m:"為什麼",t:"口癖"},
+{w:"どうして",k:"どうして",m:"為什麼",t:"口癖"},
+{w:"まさか",k:"まさか",m:"不會吧",t:"口癖"},
+{w:"なるほど",k:"なるほど",m:"原來如此",t:"口癖"},
+{w:"仕方ない",k:"しかたない",m:"沒辦法",t:"口癖"},
+{w:"めんどくさい",k:"めんどくさい",m:"好麻煩",t:"口癖"},
+{w:"うるさい",k:"うるさい",m:"吵死了",t:"口癖"},
+{w:"黙れ",k:"だまれ",m:"閉嘴",t:"口癖"},
+{w:"待って",k:"まって",m:"等等",t:"口癖"},
+{w:"やめて",k:"やめて",m:"住手",t:"口癖"},
+{w:"大丈夫",k:"だいじょうぶ",m:"沒事／沒問題",t:"口癖",n:"漢字看起來像「大丈夫」，意思其實是「不要緊」。"},
+{w:"ごめん",k:"ごめん",m:"抱歉",t:"口癖"},
+{w:"ありがとう",k:"ありがとう",m:"謝謝",t:"招呼"},
+{w:"お願い",k:"おねがい",m:"拜託",t:"口癖"},
+{w:"すみません",k:"すみません",m:"不好意思",t:"招呼"},
+{w:"お疲れ",k:"おつかれ",m:"辛苦了",t:"招呼"},
+
+/* —— 情緒・形容 —— */
+{w:"可愛い",k:"かわいい",m:"可愛",t:"形容"},
+{w:"怖い",k:"こわい",m:"可怕",t:"形容"},
+{w:"痛い",k:"いたい",m:"痛",t:"形容"},
+{w:"美味しい",k:"おいしい",m:"好吃",t:"形容"},
+{w:"楽しい",k:"たのしい",m:"好玩、開心",t:"形容",n:"形容「事情」好玩；形容「自己」高興是下一個詞。"},
+{w:"嬉しい",k:"うれしい",m:"（我）高興",t:"形容"},
+{w:"悲しい",k:"かなしい",m:"難過",t:"形容"},
+{w:"寂しい",k:"さびしい",m:"寂寞",t:"形容"},
+{w:"恥ずかしい",k:"はずかしい",m:"害羞／丟臉",t:"形容"},
+{w:"羨ましい",k:"うらやましい",m:"羨慕",t:"形容"},
+{w:"強い",k:"つよい",m:"強",t:"形容"},
+{w:"弱い",k:"よわい",m:"弱",t:"形容"},
+{w:"早い",k:"はやい",m:"快／早",t:"形容"},
+{w:"遅い",k:"おそい",m:"慢／晚",t:"形容"},
+{w:"暑い",k:"あつい",m:"熱",t:"形容"},
+{w:"寒い",k:"さむい",m:"冷",t:"形容"},
+{w:"眠い",k:"ねむい",m:"睏",t:"形容"},
+{w:"疲れた",k:"つかれた",m:"累了",t:"形容"},
+{w:"綺麗",k:"きれい",m:"漂亮／乾淨",t:"形容",n:"看起來像「い形容詞」，其實不是——它後面接名詞要加「な」。"},
+{w:"汚い",k:"きたない",m:"髒",t:"形容"},
+
+/* —— 招呼・固定句 —— */
+{w:"おはよう",k:"おはよう",m:"早安",t:"招呼"},
+{w:"こんにちは",k:"こんにちは",m:"你好",t:"招呼",fix:{4:"wa"},n:"最後那個「は」唸 <em>wa</em> 不唸 ha。這是日文的規矩，不是例外。"},
+{w:"こんばんは",k:"こんばんは",m:"晚上好",t:"招呼",fix:{4:"wa"},n:"同樣，結尾的「は」唸 <em>wa</em>。"},
+{w:"おやすみ",k:"おやすみ",m:"晚安",t:"招呼"},
+{w:"いってきます",k:"いってきます",m:"我出門了",t:"招呼"},
+{w:"いってらっしゃい",k:"いってらっしゃい",m:"路上小心",t:"招呼",n:"上一句的固定回應。"},
+{w:"ただいま",k:"ただいま",m:"我回來了",t:"招呼"},
+{w:"お帰り",k:"おかえり",m:"你回來啦",t:"招呼",n:"上一句的固定回應。"},
+{w:"いただきます",k:"いただきます",m:"開動了",t:"招呼"},
+{w:"ごちそうさま",k:"ごちそうさま",m:"我吃飽了、謝謝招待",t:"招呼"},
+{w:"頑張って",k:"がんばって",m:"加油",t:"招呼"},
+{w:"おめでとう",k:"おめでとう",m:"恭喜",t:"招呼"},
+{w:"さようなら",k:"さようなら",m:"再見",t:"招呼",n:"語感比中文的「再見」重，日常道別多半用下一個詞。"},
+{w:"またね",k:"またね",m:"下次見",t:"招呼"},
+
+/* —— 人・稱謂 —— */
+{w:"先輩",k:"せんぱい",m:"學長姐、前輩",t:"稱謂"},
+{w:"先生",k:"せんせい",m:"老師",t:"稱謂",n:"跟繁中的「先生」不一樣，是老師、醫生、律師。"},
+{w:"友達",k:"ともだち",m:"朋友",t:"稱謂"},
+{w:"家族",k:"かぞく",m:"家人",t:"稱謂"},
+{w:"お母さん",k:"おかあさん",m:"媽媽",t:"稱謂"},
+{w:"お父さん",k:"おとうさん",m:"爸爸",t:"稱謂"},
+{w:"お兄ちゃん",k:"おにいちゃん",m:"哥哥",t:"稱謂"},
+{w:"お姉ちゃん",k:"おねえちゃん",m:"姐姐",t:"稱謂"},
+{w:"子供",k:"こども",m:"小孩",t:"稱謂"},
+{w:"みんな",k:"みんな",m:"大家",t:"稱謂"},
+{w:"自分",k:"じぶん",m:"自己",t:"稱謂"},
+{w:"俺",k:"おれ",m:"我（男生、隨便）",t:"稱謂"},
+{w:"私",k:"わたし",m:"我",t:"稱謂"},
+{w:"君",k:"きみ",m:"你",t:"稱謂"},
+{w:"お前",k:"おまえ",m:"你（粗魯）",t:"稱謂"},
+
+/* —— 漢字詞：繁中直接推得到 —— */
+{w:"無理",k:"むり",m:"辦不到、不可能",t:"漢字",n:"繁中猜得到：沒有道理→辦不到。"},
+{w:"最高",k:"さいこう",m:"最棒",t:"漢字"},
+{w:"時間",k:"じかん",m:"時間",t:"漢字"},
+{w:"問題",k:"もんだい",m:"問題",t:"漢字"},
+{w:"約束",k:"やくそく",m:"約定、承諾",t:"漢字"},
+{w:"心配",k:"しんぱい",m:"擔心",t:"漢字"},
+{w:"全部",k:"ぜんぶ",m:"全部",t:"漢字"},
+{w:"一緒",k:"いっしょ",m:"一起",t:"漢字",n:"中間的小「っ」是停頓，所以唸起來是 i‑s‑sho。"},
+{w:"普通",k:"ふつう",m:"普通",t:"漢字"},
+{w:"絶対",k:"ぜったい",m:"絕對",t:"漢字"},
+{w:"意味",k:"いみ",m:"意思",t:"漢字"},
+{w:"理由",k:"りゆう",m:"理由",t:"漢字"},
+{w:"準備",k:"じゅんび",m:"準備",t:"漢字"},
+{w:"練習",k:"れんしゅう",m:"練習",t:"漢字"},
+{w:"勉強",k:"べんきょう",m:"讀書、唸書",t:"漢字",n:"漢字是「勉強」，意思卻是<em>讀書</em>。這組最會被繁中騙。"},
+{w:"学校",k:"がっこう",m:"學校",t:"漢字"},
+{w:"電話",k:"でんわ",m:"電話",t:"漢字"},
+{w:"元気",k:"げんき",m:"有精神、健康",t:"漢字"},
+{w:"気持ち",k:"きもち",m:"心情、感覺",t:"漢字"},
+{w:"仕事",k:"しごと",m:"工作",t:"漢字"},
+{w:"大事",k:"だいじ",m:"重要",t:"漢字"},
+{w:"本気",k:"ほんき",m:"認真的、來真的",t:"漢字"},
+{w:"最初",k:"さいしょ",m:"最初、一開始",t:"漢字"},
+{w:"最後",k:"さいご",m:"最後",t:"漢字"},
+{w:"世界",k:"せかい",m:"世界",t:"漢字"},
+{w:"邪魔",k:"じゃま",m:"礙事、打擾",t:"漢字",n:"「お邪魔します」＝進別人家時說的「打擾了」。"},
+{w:"迷惑",k:"めいわく",m:"添麻煩、困擾",t:"漢字"},
+{w:"我慢",k:"がまん",m:"忍耐",t:"漢字"},
+{w:"内緒",k:"ないしょ",m:"祕密",t:"漢字"},
+{w:"一番",k:"いちばん",m:"最～、第一",t:"漢字"},
+
+/* —— 動詞 —— */
+{w:"食べる",k:"たべる",m:"吃",t:"動詞"},
+{w:"飲む",k:"のむ",m:"喝",t:"動詞"},
+{w:"見る",k:"みる",m:"看",t:"動詞"},
+{w:"聞く",k:"きく",m:"聽／問",t:"動詞",n:"同一個詞，聽跟問都用它。"},
+{w:"行く",k:"いく",m:"去",t:"動詞"},
+{w:"来る",k:"くる",m:"來",t:"動詞"},
+{w:"帰る",k:"かえる",m:"回去",t:"動詞"},
+{w:"話す",k:"はなす",m:"說",t:"動詞"},
+{w:"読む",k:"よむ",m:"讀",t:"動詞"},
+{w:"書く",k:"かく",m:"寫",t:"動詞"},
+{w:"覚える",k:"おぼえる",m:"記住",t:"動詞"},
+{w:"忘れる",k:"わすれる",m:"忘記",t:"動詞"},
+{w:"助けて",k:"たすけて",m:"救命",t:"動詞"},
+{w:"逃げろ",k:"にげろ",m:"快逃",t:"動詞"},
+{w:"信じる",k:"しんじる",m:"相信",t:"動詞"},
+{w:"死ぬ",k:"しぬ",m:"死",t:"動詞",n:"整個日文裡只有這一個動詞用「ぬ」結尾。"},
+
+/* —— 補齊少見但常用的音 —— */
+{w:"久しぶり",k:"ひさしぶり",m:"好久不見",t:"招呼"},
+{w:"変",k:"へん",m:"奇怪",t:"形容",n:"「変だな」＝怪怪的。跟繁中的「變」沒關係。"},
+{w:"下手",k:"へた",m:"不擅長、很爛",t:"漢字",n:"漢字是「下手」，意思是<em>做不好</em>，不是出手。"},
+{w:"不思議",k:"ふしぎ",m:"不可思議、神奇",t:"漢字"},
+{w:"すぐ",k:"すぐ",m:"馬上",t:"口癖"},
+{w:"残念",k:"ざんねん",m:"真可惜",t:"漢字",n:"沒選上、輸了、約不成，都講這個。"},
+{w:"ぴったり",k:"ぴったり",m:"剛剛好、很合",t:"形容"},
+{w:"ぺこぺこ",k:"ぺこぺこ",m:"肚子餓扁了",t:"形容",n:"完整講法是「お腹ぺこぺこ」。"},
+{w:"散歩",k:"さんぽ",m:"散步",t:"漢字"},
+
+/* —— 疑問・指示 —— */
+{w:"何",k:"なに",m:"什麼",t:"疑問"},
+{w:"誰",k:"だれ",m:"誰",t:"疑問"},
+{w:"どこ",k:"どこ",m:"哪裡",t:"疑問"},
+{w:"いつ",k:"いつ",m:"什麼時候",t:"疑問"},
+{w:"これ",k:"これ",m:"這個",t:"疑問"},
+{w:"それ",k:"それ",m:"那個（你那邊）",t:"疑問"},
+{w:"あれ",k:"あれ",m:"那個（都不在手邊）",t:"疑問"},
+{w:"ここ",k:"ここ",m:"這裡",t:"疑問"}
+];
+
+/* ══════════════════════════════════════════════════════
+   第 1 層附件：假名 → 音節切分 ＋ 羅馬拼音
+   ══════════════════════════════════════════════════════ */
+const R = {
+"あ":"a","い":"i","う":"u","え":"e","お":"o",
+"か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko",
+"さ":"sa","し":"shi","す":"su","せ":"se","そ":"so",
+"た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to",
+"な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no",
+"は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+"ま":"ma","み":"mi","む":"mu","め":"me","も":"mo",
+"や":"ya","ゆ":"yu","よ":"yo",
+"ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro",
+"わ":"wa","を":"o","ん":"n",
+"が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go",
+"ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo",
+"だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do",
+"ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo",
+"ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po"
+};
+const YO = {"ゃ":"a","ゅ":"u","ょ":"o"};
+
+/* 把假名字串切成音節單位。每個單位：{k 顯示的假名, r 羅馬拼音, base 計入五十音的那個字, sm 是否小字} */
+function split(kana, fix){
+  const out = [];
+  const ch = [...kana];
+  for (let i = 0; i < ch.length; i++){
+    const c = ch[i], nx = ch[i+1];
+    if (c === "っ"){ out.push({k:"っ", r:"", base:null, sm:true, sokuon:true}); continue; }
+    if (c === "ー"){
+      const prev = out[out.length-1];
+      out.push({k:"ー", r:prev ? prev.r.slice(-1) : "", base:null, sm:true});
+      continue;
+    }
+    if (nx && YO[nx] !== undefined && R[c]){
+      const stem = R[c].slice(0, -1);
+      const v = YO[nx];
+      const r = (stem === "sh" || stem === "ch" || stem === "j") ? stem + v : stem + "y" + v;
+      out.push({k:c + nx, r, base:c, sm:false});
+      i++; continue;
+    }
+    out.push({k:c, r:R[c] || c, base:R[c] ? c : null, sm:false});
+  }
+  // 促音：借下一個單位的第一個子音
+  out.forEach((u, i) => {
+    if (!u.sokuon) return;
+    const n = out[i+1];
+    if (!n || !n.r) { u.r = "-"; return; }
+    u.r = n.r.startsWith("ch") ? "t" : n.r[0];
+  });
+  // 特例讀音（例如 こんにちは 的「は」）
+  if (fix) for (const idx in fix) if (out[idx]) out[idx].r = fix[idx];
+  return out;
+}
+
+/* 預先算好，順便建立「假名 → 哪些詞用到它」的索引 */
+const KANA_WORDS = {};
+WORDS.forEach(wd => {
+  wd.u = split(wd.k, wd.fix);
+  wd.bases = [...new Set(wd.u.map(u => u.base).filter(Boolean))];
+  wd.bases.forEach(b => (KANA_WORDS[b] = KANA_WORDS[b] || []).push(wd.w));
+});
+const CORPUS_KANA = Object.keys(KANA_WORDS);
+
+/* ══════════════════════════════════════════════════════
+   第 2 層：進度（localStorage 立即寫；claude db 跨裝置同步）
+   ══════════════════════════════════════════════════════ */
+const LS_KEY = "oto-katachi-v1";
+let state = { v:1, w:{}, upd:0 };
+let dbRef = null, saveTimer = null, saving = false;
+
+function wordState(key){ return state.w[key] || { s:0, g:0, t:0 }; }
+
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw){ const p = JSON.parse(raw); if (p && p.w) state = p; }
+  }catch(e){ /* 無痕模式或被擋：就當成新的開始 */ }
+}
+function mergeRemote(remote){
+  if (!remote || !remote.w) return false;
+  let changed = false;
+  for (const k in remote.w){
+    const r = remote.w[k], l = state.w[k];
+    if (!l || (r.t || 0) > (l.t || 0)){ state.w[k] = r; changed = true; }
+  }
+  return changed;
+}
+function save(){
+  state.upd = Date.now();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  if (!dbRef) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (saving) { save(); return; }
+    saving = true;
+    try{ await dbRef.set({ v:1, w:state.w, upd:state.upd }); }
+    catch(e){ note("同步沒成功，進度還在這台裝置上。"); }
+    saving = false;
+  }, 1200);
+}
+function note(msg){ document.getElementById("sync").innerHTML = msg; }
+
+async function initSync(){
+  note("進度存在這台裝置的瀏覽器裡。正在連線看能不能跟其他裝置同步…");
+  const timer = setTimeout(() => {
+    if (!dbRef) note("進度存在<b>這台裝置</b>的瀏覽器裡。手機和電腦各存各的——換裝置請用下面的匯出／匯入。");
+  }, 10000);
+  try{
+    const [db, user] = await Promise.all([
+      window.claude?.use?.("db") ?? null,
+      window.claude?.use?.("user") ?? null
+    ]);
+    clearTimeout(timer);
+    if (!db || !user){
+      note("進度存在<b>這台裝置</b>的瀏覽器裡。手機和電腦各存各的——換裝置請用下面的匯出／匯入。");
+      return;
+    }
+    const id = await user.id();
+    dbRef = db.doc("data/users/" + id + "/kana");
+    const snap = await dbRef.get();
+    if (snap.exists && !snap.metadata?.fromCache){
+      if (mergeRemote(snap.data())){
+        try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+        paintMeter(); paintGojuon();
+      }
+    }
+    note("進度<b>跨裝置同步中</b>。手機和電腦看到同一份，在哪邊認得的音都算。");
+  }catch(e){
+    clearTimeout(timer);
+    note("進度存在<b>這台裝置</b>的瀏覽器裡。手機和電腦各存各的——換裝置請用下面的匯出／匯入。");
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   第 3 層：選題——優先出「含有你還沒點亮的音」的詞
+   ══════════════════════════════════════════════════════ */
+const MASTER = 3;             // 連續認得 3 次 = 這個詞畢業
+const recent = [];            // 最近看過的，避免連莊
+
+function litKana(){
+  const lit = new Set();
+  for (const key in state.w){
+    if (state.w[key].g >= 1){
+      const wd = WORDS.find(x => x.w === key);
+      if (wd) wd.bases.forEach(b => lit.add(b));
+    }
+  }
+  return lit;
+}
+function metKana(){
+  const met = new Set();
+  for (const key in state.w){
+    if (state.w[key].s >= 1){
+      const wd = WORDS.find(x => x.w === key);
+      if (wd) wd.bases.forEach(b => met.add(b));
+    }
+  }
+  return met;
+}
+
+let sinceNew = 0;
+function pickNext(){
+  const lit = litKana();
+  const avoid = new Set(recent.slice(-8));
+  const fresh = [], due = [];
+  for (const wd of WORDS){
+    const st = wordState(wd.w);
+    if (st.g >= MASTER) continue;
+    if (avoid.has(wd.w)) continue;
+    if (st.s === 0) fresh.push(wd); else due.push(wd);
+  }
+  // 新詞排序：短的先（起步好爬），但「帶進很多新音」的長詞可以插隊
+  const cost = w => w.u.length - w.bases.filter(x => !lit.has(x)).length * 0.8;
+  fresh.sort((a, b) => cost(a) - cost(b) || a.u.length - b.u.length);
+  // 複習排序：最久沒看的、以及上次答錯的排前面
+  due.sort((a, b) => {
+    const sa = wordState(a.w), sb = wordState(b.w);
+    return (sa.g - sb.g) || (sa.t - sb.t);
+  });
+
+  // 兩題複習夾一題新詞，讓新的音一直進來
+  const wantNew = sinceNew >= 2 || due.length === 0;
+  let pick = wantNew ? (fresh[0] || due[0]) : (due[0] || fresh[0]);
+  if (!pick){
+    // 全部畢業了：挑最久沒複習的
+    const all = [...WORDS].sort((a, b) => wordState(a.w).t - wordState(b.w).t);
+    pick = all[0];
+  }
+  sinceNew = (pick && wordState(pick.w).s === 0) ? 0 : sinceNew + 1;
+  recent.push(pick.w);
+  return pick;
+}
+
+/* ══════════════════════════════════════════════════════
+   第 4 層：日語朗讀（瀏覽器內建語音，預設關）
+   ══════════════════════════════════════════════════════ */
+let soundOn = false, jaVoice = null;
+function findVoice(){
+  if (!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang));
+  jaVoice = vs.find(v => /kyoko|o-ren|otoya/i.test(v.name)) || vs[0] || null;
+}
+if ("speechSynthesis" in window){
+  findVoice();
+  speechSynthesis.onvoiceschanged = findVoice;
+}
+function speak(text){
+  if (!soundOn || !("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = 0.85;
+    if (jaVoice) u.voice = jaVoice;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ══════════════════════════════════════════════════════
+   第 5 層：畫面
+   ══════════════════════════════════════════════════════ */
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+const cardEl  = document.getElementById("card");
+const actsEl  = document.getElementById("acts");
+let current = null, revealed = false;
+
+function romajiBar(wd){
+  return wd.u.map((u, i) =>
+    (i ? '<span class="sep">·</span>' : "") + "<span>" + esc(u.r) + "</span>"
+  ).join("");
+}
+
+function renderFront(){
+  revealed = false;
+  cardEl.innerHTML =
+    '<div class="eyebrow">聽過的音</div>' +
+    '<div class="subs">' + romajiBar(current) + "</div>" +
+    '<div class="ask">這個音你聽過嗎？<br>想想它寫出來長什麼樣子。</div>' +
+    '<button class="play' + (soundOn ? "" : " off") + '" id="pl">' +
+      (soundOn ? "🔊 再聽一次" : "🔇 聲音是關的，點一下開") +
+    "</button>";
+  document.getElementById("pl").onclick = () => {
+    if (!soundOn) { toggleSound(true); }
+    speak(current.k);
+    renderFront();
+    if (soundOn) speak(current.k);
+  };
+  actsEl.innerHTML =
+    '<button class="btn primary" id="rv">看它寫出來<kbd>空白鍵</kbd></button>';
+  document.getElementById("rv").onclick = reveal;
+  if (soundOn) speak(current.k);
+}
+
+function renderBack(){
+  revealed = true;
+  const lit = litKana();
+  const cells = current.u.map((u, i) =>
+    '<div class="cell' + (u.sm ? " small" : "") + '" style="animation-delay:' + (i * 55) + 'ms">' +
+      '<div class="box"><u>' + esc(u.k) + "</u></div>" +
+      '<div class="r">' + esc(u.r || "·") + "</div>" +
+    "</div>"
+  ).join("");
+
+  const newOnes = current.bases.filter(b => !lit.has(b));
+  const tags = [ '<span class="tag">' + esc(current.t) + "</span>" ]
+    .concat(newOnes.length
+      ? [ '<span class="tag lit">這張會點亮 ' + newOnes.length + " 個新音</span>" ]
+      : []);
+
+  cardEl.innerHTML =
+    '<div class="eyebrow">寫出來的樣子</div>' +
+    '<div class="genko">' + cells + "</div>" +
+    (current.w !== current.k
+      ? '<div class="written">' + esc(current.w) + "</div>"
+      : "") +
+    '<div class="mean">' + esc(current.m) + "</div>" +
+    (current.n ? '<div class="note">' + current.n + "</div>" : "") +
+    '<div class="tagline">' + tags.join("") + "</div>";
+
+  actsEl.innerHTML =
+    '<button class="btn" id="no">還是陌生<kbd>2</kbd></button>' +
+    '<button class="btn good" id="yes">認得了<kbd>1</kbd></button>';
+  document.getElementById("yes").onclick = () => grade(true);
+  document.getElementById("no").onclick  = () => grade(false);
+  speak(current.k);
+}
+
+function reveal(){ if (!revealed) renderBack(); }
+
+function grade(ok){
+  const key = current.w;
+  const st = wordState(key);
+  state.w[key] = {
+    s: st.s + 1,
+    g: ok ? st.g + 1 : 0,
+    t: Date.now()
+  };
+  save();
+  paintMeter(); paintGojuon();
+  current = pickNext();
+  renderFront();
+}
+
+/* 進度數字 */
+function paintMeter(){
+  const lit = litKana();
+  const n = CORPUS_KANA.filter(k => lit.has(k)).length;
+  document.getElementById("m-lit").textContent = n;
+  document.getElementById("m-all").textContent = CORPUS_KANA.length;
+  document.getElementById("m-bar").style.width =
+    (CORPUS_KANA.length ? (n / CORPUS_KANA.length * 100) : 0) + "%";
+}
+
+/* 五十音面板 */
+const SEION = [
+  ["あ","い","う","え","お"],["か","き","く","け","こ"],["さ","し","す","せ","そ"],
+  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
+  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],
+  ["わ","","を","","ん"]
+];
+const DAKUON = [
+  ["が","ぎ","ぐ","げ","ご"],["ざ","じ","ず","ぜ","ぞ"],["だ","ぢ","づ","で","ど"],
+  ["ば","び","ぶ","べ","ぼ"],["ぱ","ぴ","ぷ","ぺ","ぽ"]
+];
+function gridHtml(rows, lit, met){
+  return '<div class="gojuon">' + rows.flat().map(c => {
+    if (!c) return '<div class="g blank"></div>';
+    const cls = lit.has(c) ? "lit" : (met.has(c) ? "met" : "blank");
+    return '<div class="g ' + cls + '"><u>' + esc(c) + "</u><s>" + esc(R[c]) + "</s></div>";
+  }).join("") + "</div>";
+}
+function paintGojuon(){
+  const lit = litKana(), met = metKana();
+  document.getElementById("goj").innerHTML =
+    '<div class="row-label">清音</div>' + gridHtml(SEION, lit, met) +
+    '<div class="row-label">濁音・半濁音</div>' + gridHtml(DAKUON, lit, met);
+}
+
+/* 聲音開關 */
+function toggleSound(on){
+  soundOn = on;
+  const b = document.getElementById("snd");
+  b.setAttribute("aria-pressed", String(on));
+  b.textContent = on ? "🔊" : "🔇";
+  try{ localStorage.setItem(LS_KEY + "-snd", on ? "1" : "0"); }catch(e){}
+}
+document.getElementById("snd").onclick = () => {
+  toggleSound(!soundOn);
+  if (soundOn && current) speak(current.k);
+  if (!revealed && current) renderFront();
+};
+
+/* 深淺色 */
+document.getElementById("thm").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const dark = cur ? cur === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+};
+
+/* 匯出・匯入・重來 */
+document.getElementById("exp").onclick = async () => {
+  const lit = [...litKana()];
+  const payload = JSON.stringify({
+    app: "原來這樣寫", v: 1, 匯出時間: new Date().toISOString(),
+    認得的音: lit.sort(), 認得幾個音: lit.length,
+    詞進度: state.w
+  }, null, 2);
+  const name = "原來這樣寫-進度-" +
+    new Date().toISOString().slice(0, 10) + ".json";
+  const dl = await (window.claude?.use?.("downloads") ?? null);
+  if (dl){
+    try{ await dl.save({ filename: name, data: payload }); note("進度檔已存下來了。"); }
+    catch(e){ note("沒存成（可能是你取消了）。再按一次就好。"); }
+  }else{
+    // 下載被沙盒擋住時：至少讓她能複製走
+    try{
+      await navigator.clipboard.writeText(payload);
+      note("這個環境不給下載檔案，<b>已經複製到剪貼簿</b>——貼進一個文字檔存起來就行。");
+    }catch(e){
+      note("這個環境不給下載也不給複製。可以改用「跨裝置同步」那條路。");
+    }
+  }
+};
+document.getElementById("imp").onclick = () => {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "application/json,.json";
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try{
+        const p = JSON.parse(String(fr.result));
+        const w = p.詞進度 || p.w;
+        if (!w) throw 0;
+        mergeRemote({ w });
+        save(); paintMeter(); paintGojuon();
+        note("匯入完成，已經跟原本的進度合併（同一個詞取比較新的那筆）。");
+      }catch(e){ note("這個檔讀不出來。要的是這個 app 匯出的 .json 檔。"); }
+    };
+    fr.readAsText(f);
+  };
+  inp.click();
+};
+document.getElementById("rst").onclick = () => {
+  if (!confirm("全部重來？所有認得的音都會歸零，而且救不回來。")) return;
+  state = { v:1, w:{}, upd:Date.now() };
+  save(); paintMeter(); paintGojuon();
+  current = pickNext(); renderFront();
+};
+
+/* 鍵盤（電腦） */
+addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea")) return;
+  if (e.key === " " || e.key === "Enter"){
+    if (!revealed){ e.preventDefault(); reveal(); }
+  } else if (revealed && (e.key === "1" || e.key === "ArrowRight")){
+    e.preventDefault(); grade(true);
+  } else if (revealed && (e.key === "2" || e.key === "ArrowLeft")){
+    e.preventDefault(); grade(false);
+  } else if (e.key.toLowerCase() === "s"){
+    document.getElementById("snd").click();
+  }
+});
+
+/* ── 開機 ── */
+loadLocal();
+try{ if (localStorage.getItem(LS_KEY + "-snd") === "1") soundOn = true; }catch(e){}
+toggleSound(soundOn);
+if (matchMedia("(min-width:760px)").matches) document.getElementById("panel").open = true;
+paintMeter();
+paintGojuon();
+current = pickNext();
+renderFront();
+initSync();
+</script>
