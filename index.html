@@ -917,12 +917,24 @@ document.getElementById("exp").onclick = async () => {
     try{ await dl.save({ filename: name, data: payload }); note("進度檔已存下來了。"); }
     catch(e){ note("沒存成（可能是你取消了）。再按一次就好。"); }
   }else{
-    // 下載被沙盒擋住時：至少讓她能複製走
+    // 一般網頁／本機檔案：直接下載
     try{
-      await navigator.clipboard.writeText(payload);
-      note("這個環境不給下載檔案，<b>已經複製到剪貼簿</b>——貼進一個文字檔存起來就行。");
+      const blob = new Blob([payload], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      note("進度檔下載好了，在你的「下載」資料夾裡。");
     }catch(e){
-      note("這個環境不給下載也不給複製。可以改用「跨裝置同步」那條路。");
+      // 下載被擋住時的退路：至少讓她能複製走
+      try{
+        await navigator.clipboard.writeText(payload);
+        note("這裡不給下載檔案，<b>已經複製到剪貼簿</b>——貼進一個文字檔存起來就行。");
+      }catch(e2){
+        note("這裡不給下載也不給複製。");
+      }
     }
   }
 };
