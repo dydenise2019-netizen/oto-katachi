@@ -159,6 +159,13 @@ header{display:flex; align-items:center; gap:10px; padding:10px 0 0}
   transition:transform .08s}
 .opt:active{transform:scale(.97)}
 .opt kbd{font-size:9.5px; color:var(--ink-faint); font-weight:400}
+.opts.col{grid-template-columns:1fr}
+.opt.cn{font-family:inherit; font-size:15.5px; font-weight:500; min-height:50px}
+.step{display:flex; gap:5px; margin:14px 0 0; align-items:center}
+.step i{width:7px; height:7px; border-radius:99px; background:var(--grid-soft); display:block}
+.step i.on{background:var(--kata)}
+.step i.done{background:var(--kata); opacity:.4}
+.step span{font-size:11px; color:var(--ink-faint); margin-left:4px}
 .genko.hide-r .r{visibility:hidden}
 .verdict{margin:16px 0 0; font-size:15px; font-weight:500; text-align:center}
 .verdict.ok{color:var(--kata)}
@@ -666,8 +673,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c =>
 const cardEl  = document.getElementById("card");
 const actsEl  = document.getElementById("acts");
 let current = null;
-let mode = "front";              // front | back | exam | result
-let examCorrect = null;
+let mode = "front";    // front | back | exam | exam2 | result
+let examCorrect = null;          // 第一關正解：讀音
+let examMeaning = null;          // 第二關正解：意思
 
 function romajiBar(wd){
   return wd.u.map((u, i) =>
@@ -773,15 +781,44 @@ function distractors(wd, n){
 }
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
+/* 意思的干擾選項：優先同分類（比較難，逼她真的讀出來才分得出）。
+   按「意思字串」去重，不是按詞去重——何で 和 どうして 的意思都是「為什麼」，
+   不去重就會出現兩個一樣的選項、其中一個被判錯。 */
+function meaningOptions(wd, n){
+  const take = arr => {
+    const seen = new Set([wd.m]), out = [];
+    for (const x of shuffle(arr)){
+      if (seen.has(x.m)) continue;
+      seen.add(x.m); out.push(x.m);
+      if (out.length === n) break;
+    }
+    return out;
+  };
+  let out = take(WORDS.filter(x => x.t === wd.t));
+  if (out.length < n) out = take(WORDS);
+  return out;
+}
+
+/* 兩關共用的進度點 */
+function stepDots(at){
+  return '<div class="step">' +
+    '<i class="' + (at === 1 ? "on" : "done") + '"></i>' +
+    '<i class="' + (at === 2 ? "on" : "") + '"></i>' +
+    "<span>畢業考 " + at + " / 2</span></div>";
+}
+
+/* 第一關：這幾個假名怎麼唸？（只給字，不給拼音，也不出聲） */
 function renderExam(){
   mode = "exam";
   examCorrect = current.u.map(u => u.r).join("·");
+  examMeaning = current.m;
   const opts = shuffle([examCorrect, ...distractors(current, 3)]);
 
   cardEl.innerHTML =
     '<div class="eyebrow">畢業考</div>' +
     genkoHtml(current).replace('class="genko"', 'class="genko hide-r"') +
-    '<div class="ask">這幾個字怎麼唸？<br>答對了，它裡面的音才正式點亮。</div>';
+    '<div class="ask">這幾個字怎麼唸？</div>' +
+    stepDots(1);
 
   actsEl.innerHTML = '<div class="opts">' + opts.map((o, i) =>
     '<button class="opt" data-r="' + esc(o) + '"><span>' + esc(o) + "</span>" +
@@ -791,17 +828,59 @@ function renderExam(){
   [...actsEl.querySelectorAll(".opt")].forEach(b => {
     b.onclick = () => answerExam(b.dataset.r);
   });
-  // 考試時不出聲——不然用聽的就過關了
+  // 這關不出聲——不然用聽的就過關了
 }
 
 function answerExam(chosen){
   if (mode !== "exam") return;
-  const ok = chosen === examCorrect;
+  if (chosen !== examCorrect){
+    finishExam(false, "✗ 讀音是 " + esc(examCorrect),
+      "讀錯了，這個詞回到第一關重走一次。");
+    return;
+  }
+  renderExamMeaning();   // 讀音對了，進第二關
+}
+
+/* 第二關：這個詞是什麼意思？（讀音已揭曉，但意思還沒）
+   第一關只證明你會把字轉成音；這關才證明你轉出來的東西你認得。 */
+function renderExamMeaning(){
+  mode = "exam2";
+  const opts = shuffle([examMeaning, ...meaningOptions(current, 2)]);
+
+  cardEl.innerHTML =
+    '<div class="eyebrow">畢業考</div>' +
+    genkoHtml(current) +
+    '<div class="verdict ok">✓ ' + esc(examCorrect) + "</div>" +
+    '<div class="ask">唸對了。那它是什麼意思？</div>' +
+    stepDots(2);
+
+  actsEl.innerHTML = '<div class="opts col">' + opts.map((o, i) =>
+    '<button class="opt cn" data-m="' + esc(o) + '"><span>' + esc(o) + "</span>" +
+    "<kbd>" + (i + 1) + "</kbd></button>"
+  ).join("") + "</div>";
+
+  [...actsEl.querySelectorAll(".opt")].forEach(b => {
+    b.onclick = () => answerMeaning(b.dataset.m);
+  });
+  speak(current.k);   // 讀音已經公佈了，這裡可以念
+}
+
+function answerMeaning(chosen){
+  if (mode !== "exam2") return;
+  if (chosen === examMeaning){
+    finishExam(true, "✓ 讀音和意思都對", "它裡面的音正式點亮了。");
+  }else{
+    finishExam(false, "✗ 意思是「" + esc(examMeaning) + "」",
+      "音唸對了，但詞沒認出來——那第一關可能是猜中的。這個詞重走一次。");
+  }
+}
+
+/* 放榜：兩關都過才算畢業，任何一關錯都打回第一關 */
+function finishExam(ok, verdict, why){
   const key = current.w, st = wordState(key);
   state.w[key] = { s: st.s + 1, g: ok ? MASTER : 0, t: Date.now() };
   save();
   paintMeter(); paintGojuon();
-
   mode = "result";
 
   cardEl.innerHTML =
@@ -809,11 +888,8 @@ function answerExam(chosen){
     genkoHtml(current) +
     (current.w !== current.k ? '<div class="written">' + esc(current.w) + "</div>" : "") +
     '<div class="mean">' + esc(current.m) + "</div>" +
-    '<div class="verdict ' + (ok ? "ok" : "ng") + '">' +
-      (ok ? "✓ 這個詞過了" : "✗ 正確是 " + esc(examCorrect)) + "</div>" +
-    '<div class="note">' + (ok
-      ? "它裡面的音正式點亮了。"
-      : "沒關係，這個詞回到第一關重走一次。") + "</div>";
+    '<div class="verdict ' + (ok ? "ok" : "ng") + '">' + verdict + "</div>" +
+    '<div class="note">' + why + "</div>";
 
   actsEl.innerHTML = '<button class="btn primary" id="nx">下一張<kbd>空白鍵</kbd></button>';
   document.getElementById("nx").onclick = nextCard;
@@ -890,7 +966,7 @@ function toggleSound(on){
 }
 document.getElementById("snd").onclick = () => {
   toggleSound(!soundOn);
-  if (soundOn && current && mode !== "exam") speak(current.k);
+  if (soundOn && current && mode !== "exam") speak(current.k);   // 第一關不出聲
   if (mode === "front" && current) renderFront();
 };
 
@@ -977,7 +1053,7 @@ addEventListener("keydown", e => {
     e.preventDefault(); grade(true);
   } else if (mode === "back" && (k === "2" || k === "ArrowLeft")){
     e.preventDefault(); grade(false);
-  } else if (mode === "exam" && /^[1-4]$/.test(k)){
+  } else if ((mode === "exam" || mode === "exam2") && /^[1-4]$/.test(k)){
     e.preventDefault();
     const b = actsEl.querySelectorAll(".opt")[+k - 1];
     if (b) b.click();
