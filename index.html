@@ -165,7 +165,11 @@ header{display:flex; align-items:center; gap:10px; padding:10px 0 0}
 .sent{margin:15px 0 0; padding:12px 15px; border-radius:8px; max-width:100%;
   background:var(--paper-2); border-left:3px solid var(--kata); text-align:center}
 .sent .j{font-family:"Klee One","Hiragino Sans",serif; font-size:clamp(18px,5.4vw,22px);
-  font-weight:600; line-height:1.55; color:var(--ink)}
+  font-weight:600; line-height:2.1; color:var(--ink)}
+ruby{ruby-position:over; -webkit-ruby-position:before}
+rt{font-family:"Spline Sans Mono",monospace; font-size:.42em; font-weight:500;
+  color:var(--oto); letter-spacing:.01em; line-height:1.15}
+.written ruby rt{font-size:.38em}
 .sent .rj{font-family:"Spline Sans Mono",monospace; font-size:11.5px; color:var(--oto);
   margin-top:6px; letter-spacing:.01em}
 .sent .cn{font-size:13px; color:var(--ink-soft); margin-top:5px}
@@ -372,75 +376,75 @@ const WORDS = [
 /* —— 人・稱謂 —— */
 {w:"先輩",k:"せんぱい",m:"學長姐、前輩",t:"稱謂"},
 {w:"先生",k:"せんせい",m:"老師",t:"稱謂",n:"跟繁中的「先生」不一樣，是老師、醫生、律師。"},
-{w:"友達",k:"ともだち",m:"朋友",t:"稱謂",ex:{j:"ただの友達だよ。",r:"tada no tomodachi da yo.",m:"只是朋友而已。"}},
-{w:"家族",k:"かぞく",m:"家人",t:"稱謂",ex:{j:"家族みたい。",r:"kazoku mitai.",m:"就像家人一樣。"}},
+{w:"友達",k:"ともだち",m:"朋友",t:"稱謂",ex:{j:"ただの友達[ともだち]だよ。",r:"tada no tomodachi da yo.",m:"只是朋友而已。"}},
+{w:"家族",k:"かぞく",m:"家人",t:"稱謂",ex:{j:"家族[かぞく]みたい。",r:"kazoku mitai.",m:"就像家人一樣。"}},
 {w:"お母さん",k:"おかあさん",m:"媽媽",t:"稱謂"},
 {w:"お父さん",k:"おとうさん",m:"爸爸",t:"稱謂"},
 {w:"お兄ちゃん",k:"おにいちゃん",m:"哥哥",t:"稱謂"},
 {w:"お姉ちゃん",k:"おねえちゃん",m:"姐姐",t:"稱謂"},
-{w:"子供",k:"こども",m:"小孩",t:"稱謂",ex:{j:"まだ子供だよ。",r:"mada kodomo da yo.",m:"還是個小孩啦。"}},
-{w:"みんな",k:"みんな",m:"大家",t:"稱謂",ex:{j:"みんなで行こう。",r:"minna de ikou.",m:"大家一起去吧。"}},
-{w:"自分",k:"じぶん",m:"自己",t:"稱謂",ex:{j:"自分でやる。",r:"jibun de yaru.",m:"我自己來。"}},
-{w:"俺",k:"おれ",m:"我（男生、隨便）",t:"稱謂",ex:{j:"俺がやる。",r:"ore ga yaru.",m:"我來做。"}},
-{w:"私",k:"わたし",m:"我",t:"稱謂",ex:{j:"私も行く。",r:"watashi mo iku.",m:"我也要去。"}},
-{w:"君",k:"きみ",m:"你",t:"稱謂",ex:{j:"君の名前は？",r:"kimi no namae wa?",m:"你叫什麼名字？"}},
-{w:"お前",k:"おまえ",m:"你（粗魯）",t:"稱謂",ex:{j:"お前、何してんの？",r:"omae, nani shiten no?",m:"你在幹嘛？（很衝）"}},
+{w:"子供",k:"こども",m:"小孩",t:"稱謂",ex:{j:"まだ子供[こども]だよ。",r:"mada kodomo da yo.",m:"還是個小孩啦。"}},
+{w:"みんな",k:"みんな",m:"大家",t:"稱謂",ex:{j:"みんなで行[い]こう。",r:"minna de ikou.",m:"大家一起去吧。"}},
+{w:"自分",k:"じぶん",m:"自己",t:"稱謂",ex:{j:"自分[じぶん]でやる。",r:"jibun de yaru.",m:"我自己來。"}},
+{w:"俺",k:"おれ",m:"我（男生、隨便）",t:"稱謂",ex:{j:"俺[おれ]がやる。",r:"ore ga yaru.",m:"我來做。"}},
+{w:"私",k:"わたし",m:"我",t:"稱謂",ex:{j:"私[わたし]も行[い]く。",r:"watashi mo iku.",m:"我也要去。"}},
+{w:"君",k:"きみ",m:"你",t:"稱謂",ex:{j:"君[きみ]の名前[なまえ]は？",r:"kimi no namae wa?",m:"你叫什麼名字？"}},
+{w:"お前",k:"おまえ",m:"你（粗魯）",t:"稱謂",ex:{j:"お前[まえ]、何[なに]してんの？",r:"omae, nani shiten no?",m:"你在幹嘛？（很衝）"}},
 
 /* —— 漢字詞：繁中直接推得到 —— */
-{w:"無理",k:"むり",m:"辦不到、不可能",t:"漢字",n:"繁中猜得到：沒有道理→辦不到。",ex:{j:"それは無理。",r:"sore wa muri.",m:"那辦不到。"}},
+{w:"無理",k:"むり",m:"辦不到、不可能",t:"漢字",n:"繁中猜得到：沒有道理→辦不到。",ex:{j:"それは無理[むり]。",r:"sore wa muri.",m:"那辦不到。"}},
 {w:"最高",k:"さいこう",m:"最棒",t:"漢字"},
-{w:"時間",k:"じかん",m:"時間",t:"漢字",ex:{j:"時間がない！",r:"jikan ga nai!",m:"沒時間了！"}},
-{w:"問題",k:"もんだい",m:"問題",t:"漢字",ex:{j:"問題ない。",r:"mondai nai.",m:"沒問題。"}},
-{w:"約束",k:"やくそく",m:"約定、承諾",t:"漢字",ex:{j:"約束だよ。",r:"yakusoku da yo.",m:"說好了喔。"}},
-{w:"心配",k:"しんぱい",m:"擔心",t:"漢字",ex:{j:"心配しないで。",r:"shinpai shinaide.",m:"別擔心。"}},
-{w:"全部",k:"ぜんぶ",m:"全部",t:"漢字",ex:{j:"全部食べた。",r:"zenbu tabeta.",m:"全部吃光了。"}},
-{w:"一緒",k:"いっしょ",m:"一起",t:"漢字",n:"中間的小「っ」是停頓，所以唸起來是 i‑s‑sho。",ex:{j:"一緒に行こう。",r:"issho ni ikou.",m:"一起去吧。"}},
-{w:"普通",k:"ふつう",m:"普通",t:"漢字",ex:{j:"普通でいいよ。",r:"futsuu de ii yo.",m:"普通就好。"}},
-{w:"絶対",k:"ぜったい",m:"絕對",t:"漢字",ex:{j:"絶対に許さない。",r:"zettai ni yurusanai.",m:"絕對不原諒。"}},
-{w:"意味",k:"いみ",m:"意思",t:"漢字",ex:{j:"意味がわからない。",r:"imi ga wakaranai.",m:"我搞不懂。"}},
-{w:"理由",k:"りゆう",m:"理由",t:"漢字",ex:{j:"理由を教えて。",r:"riyuu o oshiete.",m:"告訴我理由。"}},
-{w:"準備",k:"じゅんび",m:"準備",t:"漢字",ex:{j:"準備できた？",r:"junbi dekita?",m:"準備好了嗎？"}},
-{w:"練習",k:"れんしゅう",m:"練習",t:"漢字",ex:{j:"毎日練習してる。",r:"mainichi renshuu shiteru.",m:"每天都在練。"}},
+{w:"時間",k:"じかん",m:"時間",t:"漢字",ex:{j:"時間[じかん]がない！",r:"jikan ga nai!",m:"沒時間了！"}},
+{w:"問題",k:"もんだい",m:"問題",t:"漢字",ex:{j:"問題[もんだい]ない。",r:"mondai nai.",m:"沒問題。"}},
+{w:"約束",k:"やくそく",m:"約定、承諾",t:"漢字",ex:{j:"約束[やくそく]だよ。",r:"yakusoku da yo.",m:"說好了喔。"}},
+{w:"心配",k:"しんぱい",m:"擔心",t:"漢字",ex:{j:"心配[しんぱい]しないで。",r:"shinpai shinaide.",m:"別擔心。"}},
+{w:"全部",k:"ぜんぶ",m:"全部",t:"漢字",ex:{j:"全部[ぜんぶ]食[た]べた。",r:"zenbu tabeta.",m:"全部吃光了。"}},
+{w:"一緒",k:"いっしょ",m:"一起",t:"漢字",n:"中間的小「っ」是停頓，所以唸起來是 i‑s‑sho。",ex:{j:"一緒[いっしょ]に行[い]こう。",r:"issho ni ikou.",m:"一起去吧。"}},
+{w:"普通",k:"ふつう",m:"普通",t:"漢字",ex:{j:"普通[ふつう]でいいよ。",r:"futsuu de ii yo.",m:"普通就好。"}},
+{w:"絶対",k:"ぜったい",m:"絕對",t:"漢字",ex:{j:"絶対[ぜったい]に許[ゆる]さない。",r:"zettai ni yurusanai.",m:"絕對不原諒。"}},
+{w:"意味",k:"いみ",m:"意思",t:"漢字",ex:{j:"意味[いみ]がわからない。",r:"imi ga wakaranai.",m:"我搞不懂。"}},
+{w:"理由",k:"りゆう",m:"理由",t:"漢字",ex:{j:"理由[りゆう]を教[おし]えて。",r:"riyuu o oshiete.",m:"告訴我理由。"}},
+{w:"準備",k:"じゅんび",m:"準備",t:"漢字",ex:{j:"準備[じゅんび]できた？",r:"junbi dekita?",m:"準備好了嗎？"}},
+{w:"練習",k:"れんしゅう",m:"練習",t:"漢字",ex:{j:"毎日[まいにち]練習[れんしゅう]してる。",r:"mainichi renshuu shiteru.",m:"每天都在練。"}},
 {w:"勉強",k:"べんきょう",m:"讀書、唸書",t:"漢字",n:"漢字是「勉強」，意思卻是<em>讀書</em>。這組最會被繁中騙。"},
 {w:"学校",k:"がっこう",m:"學校",t:"漢字"},
-{w:"電話",k:"でんわ",m:"電話",t:"漢字",ex:{j:"後で電話して。",r:"ato de denwa shite.",m:"等等打電話給我。"}},
-{w:"元気",k:"げんき",m:"有精神、健康",t:"漢字",ex:{j:"元気出して。",r:"genki dashite.",m:"打起精神來。"}},
-{w:"気持ち",k:"きもち",m:"心情、感覺",t:"漢字",ex:{j:"気持ちはわかる。",r:"kimochi wa wakaru.",m:"你的心情我懂。"}},
-{w:"仕事",k:"しごと",m:"工作",t:"漢字",ex:{j:"仕事に行く。",r:"shigoto ni iku.",m:"去上班。"}},
-{w:"大事",k:"だいじ",m:"重要",t:"漢字",ex:{j:"大事な話がある。",r:"daiji na hanashi ga aru.",m:"我有重要的事要說。"}},
-{w:"本気",k:"ほんき",m:"認真的、來真的",t:"漢字",ex:{j:"本気で言ってる？",r:"honki de itteru?",m:"你是認真的嗎？"}},
-{w:"最初",k:"さいしょ",m:"最初、一開始",t:"漢字",ex:{j:"最初から言ってよ。",r:"saisho kara itte yo.",m:"一開始就講嘛。"}},
-{w:"最後",k:"さいご",m:"最後",t:"漢字",ex:{j:"これが最後だ。",r:"kore ga saigo da.",m:"這是最後一次了。"}},
-{w:"世界",k:"せかい",m:"世界",t:"漢字",ex:{j:"世界で一番好き。",r:"sekai de ichiban suki.",m:"全世界最喜歡。"}},
-{w:"邪魔",k:"じゃま",m:"礙事、打擾",t:"漢字",n:"「お邪魔します」＝進別人家時說的「打擾了」。",ex:{j:"邪魔しないで。",r:"jama shinaide.",m:"別妨礙我。"}},
-{w:"迷惑",k:"めいわく",m:"添麻煩、困擾",t:"漢字",ex:{j:"迷惑かけてごめん。",r:"meiwaku kakete gomen.",m:"抱歉給你添麻煩。"}},
-{w:"我慢",k:"がまん",m:"忍耐",t:"漢字",ex:{j:"もう我慢できない。",r:"mou gaman dekinai.",m:"我忍不下去了。"}},
-{w:"内緒",k:"ないしょ",m:"祕密",t:"漢字",ex:{j:"内緒だよ。",r:"naisho da yo.",m:"這是秘密喔。"}},
-{w:"一番",k:"いちばん",m:"最～、第一",t:"漢字",ex:{j:"一番好き。",r:"ichiban suki.",m:"最喜歡。"}},
+{w:"電話",k:"でんわ",m:"電話",t:"漢字",ex:{j:"後[あと]で電話[でんわ]して。",r:"ato de denwa shite.",m:"等等打電話給我。"}},
+{w:"元気",k:"げんき",m:"有精神、健康",t:"漢字",ex:{j:"元気[げんき]出[だ]して。",r:"genki dashite.",m:"打起精神來。"}},
+{w:"気持ち",k:"きもち",m:"心情、感覺",t:"漢字",ex:{j:"気持[きも]ちはわかる。",r:"kimochi wa wakaru.",m:"你的心情我懂。"}},
+{w:"仕事",k:"しごと",m:"工作",t:"漢字",ex:{j:"仕事[しごと]に行[い]く。",r:"shigoto ni iku.",m:"去上班。"}},
+{w:"大事",k:"だいじ",m:"重要",t:"漢字",ex:{j:"大事[だいじ]な話[はなし]がある。",r:"daiji na hanashi ga aru.",m:"我有重要的事要說。"}},
+{w:"本気",k:"ほんき",m:"認真的、來真的",t:"漢字",ex:{j:"本気[ほんき]で言[い]ってる？",r:"honki de itteru?",m:"你是認真的嗎？"}},
+{w:"最初",k:"さいしょ",m:"最初、一開始",t:"漢字",ex:{j:"最初[さいしょ]から言[い]ってよ。",r:"saisho kara itte yo.",m:"一開始就講嘛。"}},
+{w:"最後",k:"さいご",m:"最後",t:"漢字",ex:{j:"これが最後[さいご]だ。",r:"kore ga saigo da.",m:"這是最後一次了。"}},
+{w:"世界",k:"せかい",m:"世界",t:"漢字",ex:{j:"世界[せかい]で一番[いちばん]好[す]き。",r:"sekai de ichiban suki.",m:"全世界最喜歡。"}},
+{w:"邪魔",k:"じゃま",m:"礙事、打擾",t:"漢字",n:"「お邪魔します」＝進別人家時說的「打擾了」。",ex:{j:"邪魔[じゃま]しないで。",r:"jama shinaide.",m:"別妨礙我。"}},
+{w:"迷惑",k:"めいわく",m:"添麻煩、困擾",t:"漢字",ex:{j:"迷惑[めいわく]かけてごめん。",r:"meiwaku kakete gomen.",m:"抱歉給你添麻煩。"}},
+{w:"我慢",k:"がまん",m:"忍耐",t:"漢字",ex:{j:"もう我慢[がまん]できない。",r:"mou gaman dekinai.",m:"我忍不下去了。"}},
+{w:"内緒",k:"ないしょ",m:"祕密",t:"漢字",ex:{j:"内緒[ないしょ]だよ。",r:"naisho da yo.",m:"這是秘密喔。"}},
+{w:"一番",k:"いちばん",m:"最～、第一",t:"漢字",ex:{j:"一番[いちばん]好[す]き。",r:"ichiban suki.",m:"最喜歡。"}},
 
 /* —— 動詞 —— */
 {w:"食べる",k:"たべる",m:"吃",t:"動詞"},
 {w:"飲む",k:"のむ",m:"喝",t:"動詞"},
 {w:"見る",k:"みる",m:"看",t:"動詞"},
-{w:"聞く",k:"きく",m:"聽／問",t:"動詞",n:"同一個詞，聽跟問都用它。",ex:{j:"聞いてない。",r:"kiitenai.",m:"我沒聽說。"}},
+{w:"聞く",k:"きく",m:"聽／問",t:"動詞",n:"同一個詞，聽跟問都用它。",ex:{j:"聞[き]いてない。",r:"kiitenai.",m:"我沒聽說。"}},
 {w:"行く",k:"いく",m:"去",t:"動詞"},
 {w:"来る",k:"くる",m:"來",t:"動詞"},
-{w:"帰る",k:"かえる",m:"回去",t:"動詞",ex:{j:"もう帰る。",r:"mou kaeru.",m:"我要回去了。"}},
+{w:"帰る",k:"かえる",m:"回去",t:"動詞",ex:{j:"もう帰[かえ]る。",r:"mou kaeru.",m:"我要回去了。"}},
 {w:"話す",k:"はなす",m:"說",t:"動詞"},
 {w:"読む",k:"よむ",m:"讀",t:"動詞"},
 {w:"書く",k:"かく",m:"寫",t:"動詞"},
-{w:"覚える",k:"おぼえる",m:"記住",t:"動詞",ex:{j:"覚えてる？",r:"oboeteru?",m:"你還記得嗎？"}},
-{w:"忘れる",k:"わすれる",m:"忘記",t:"動詞",ex:{j:"忘れてた。",r:"wasureteta.",m:"我忘了。"}},
+{w:"覚える",k:"おぼえる",m:"記住",t:"動詞",ex:{j:"覚[おぼ]えてる？",r:"oboeteru?",m:"你還記得嗎？"}},
+{w:"忘れる",k:"わすれる",m:"忘記",t:"動詞",ex:{j:"忘[わす]れてた。",r:"wasureteta.",m:"我忘了。"}},
 {w:"助けて",k:"たすけて",m:"救命",t:"動詞"},
 {w:"逃げろ",k:"にげろ",m:"快逃",t:"動詞"},
-{w:"信じる",k:"しんじる",m:"相信",t:"動詞",ex:{j:"信じてる。",r:"shinjiteru.",m:"我相信你。"}},
+{w:"信じる",k:"しんじる",m:"相信",t:"動詞",ex:{j:"信[しん]じてる。",r:"shinjiteru.",m:"我相信你。"}},
 {w:"死ぬ",k:"しぬ",m:"死",t:"動詞",n:"整個日文裡只有這一個動詞用「ぬ」結尾。"},
 
 /* —— 補齊少見但常用的音 —— */
 {w:"久しぶり",k:"ひさしぶり",m:"好久不見",t:"招呼"},
-{w:"変",k:"へん",m:"奇怪",t:"形容",n:"「変だな」＝怪怪的。跟繁中的「變」沒關係。",ex:{j:"何か変だな。",r:"nanka hen da na.",m:"總覺得怪怪的。"}},
-{w:"下手",k:"へた",m:"不擅長、很爛",t:"漢字",n:"漢字是「下手」，意思是<em>做不好</em>，不是出手。",ex:{j:"歌が下手なんだ。",r:"uta ga heta nan da.",m:"我歌唱得很爛。"}},
-{w:"不思議",k:"ふしぎ",m:"不可思議、神奇",t:"漢字",ex:{j:"不思議な話だね。",r:"fushigi na hanashi da ne.",m:"好神奇的事。"}},
+{w:"変",k:"へん",m:"奇怪",t:"形容",n:"「変だな」＝怪怪的。跟繁中的「變」沒關係。",ex:{j:"何[なん]か変[へん]だな。",r:"nanka hen da na.",m:"總覺得怪怪的。"}},
+{w:"下手",k:"へた",m:"不擅長、很爛",t:"漢字",n:"漢字是「下手」，意思是<em>做不好</em>，不是出手。",ex:{j:"歌[うた]が下手[へた]なんだ。",r:"uta ga heta nan da.",m:"我歌唱得很爛。"}},
+{w:"不思議",k:"ふしぎ",m:"不可思議、神奇",t:"漢字",ex:{j:"不思議[ふしぎ]な話[はなし]だね。",r:"fushigi na hanashi da ne.",m:"好神奇的事。"}},
 {w:"すぐ",k:"すぐ",m:"馬上",t:"口癖"},
 {w:"残念",k:"ざんねん",m:"真可惜",t:"漢字",n:"沒選上、輸了、約不成，都講這個。"},
 {w:"ぴったり",k:"ぴったり",m:"剛剛好、很合",t:"形容"},
@@ -448,14 +452,14 @@ const WORDS = [
 {w:"散歩",k:"さんぽ",m:"散步",t:"漢字"},
 
 /* —— 疑問・指示 —— */
-{w:"何",k:"なに",m:"什麼",t:"疑問",ex:{j:"何してるの？",r:"nani shiteru no?",m:"你在做什麼？"}},
-{w:"誰",k:"だれ",m:"誰",t:"疑問",ex:{j:"誰か来た。",r:"dareka kita.",m:"有人來了。"}},
-{w:"どこ",k:"どこ",m:"哪裡",t:"疑問",ex:{j:"どこに行くの？",r:"doko ni iku no?",m:"你要去哪裡？"}},
-{w:"いつ",k:"いつ",m:"什麼時候",t:"疑問",ex:{j:"いつ帰るの？",r:"itsu kaeru no?",m:"你什麼時候回來？"}},
-{w:"これ",k:"これ",m:"這個",t:"疑問",ex:{j:"これ、何？",r:"kore, nani?",m:"這是什麼？"}},
-{w:"それ",k:"それ",m:"那個（你那邊）",t:"疑問",ex:{j:"それ、ちょっと見せて。",r:"sore, chotto misete.",m:"那個給我看一下。"}},
-{w:"あれ",k:"あれ",m:"那個（都不在手邊）",t:"疑問",ex:{j:"あれ、欲しい。",r:"are, hoshii.",m:"我想要那個。"}},
-{w:"ここ",k:"ここ",m:"這裡",t:"疑問",ex:{j:"ここで待ってて。",r:"koko de mattete.",m:"在這裡等我。"}}
+{w:"何",k:"なに",m:"什麼",t:"疑問",ex:{j:"何[なに]してるの？",r:"nani shiteru no?",m:"你在做什麼？"}},
+{w:"誰",k:"だれ",m:"誰",t:"疑問",ex:{j:"誰[だれ]か来[き]た。",r:"dareka kita.",m:"有人來了。"}},
+{w:"どこ",k:"どこ",m:"哪裡",t:"疑問",ex:{j:"どこに行[い]くの？",r:"doko ni iku no?",m:"你要去哪裡？"}},
+{w:"いつ",k:"いつ",m:"什麼時候",t:"疑問",ex:{j:"いつ帰[かえ]るの？",r:"itsu kaeru no?",m:"你什麼時候回來？"}},
+{w:"これ",k:"これ",m:"這個",t:"疑問",ex:{j:"これ、何[なに]？",r:"kore, nani?",m:"這是什麼？"}},
+{w:"それ",k:"それ",m:"那個（你那邊）",t:"疑問",ex:{j:"それ、ちょっと見[み]せて。",r:"sore, chotto misete.",m:"那個給我看一下。"}},
+{w:"あれ",k:"あれ",m:"那個（都不在手邊）",t:"疑問",ex:{j:"あれ、欲[ほ]しい。",r:"are, hoshii.",m:"我想要那個。"}},
+{w:"ここ",k:"ここ",m:"這裡",t:"疑問",ex:{j:"ここで待[ま]ってて。",r:"koko de mattete.",m:"在這裡等我。"}}
 ];
 
 /* ══════════════════════════════════════════════════════
@@ -746,7 +750,7 @@ function renderBack(){
   cardEl.innerHTML =
     '<div class="eyebrow">寫出來的樣子</div>' + genkoHtml(current) +
     (current.w !== current.k
-      ? '<div class="written">' + esc(current.w) + "</div>"
+      ? '<div class="written">' + wordRuby(current.w, current.k) + "</div>"
       : "") +
     '<div class="mean">' + esc(current.m) + "</div>" +
     (st.mb > 0 && current.ex
@@ -820,10 +824,33 @@ function meaningOptions(wd, n){
 /* 例句：把詞放回它原本住的句子裡。
    她的日語是從台詞學的，記憶單位是一句話不是一個詞——
    「君」單獨看喚不起東西，「君の名前は？」就可以。 */
+/* 「君[きみ]の名前[なまえ]は？」→ 漢字上面標小假名。
+   不標的話，這句話對一個看漫畫的繁中母語者來說只有意思、沒有聲音——
+   而她缺的正好是聲音。 */
+const RUBY_RE = /([\u4e00-\u9fff\u3005]+)\[([\u3040-\u309f\u30a0-\u30ff\u30fc]+)\]/g;
+const rubyHtml = s => esc(s).replace(RUBY_RE, "<ruby>$1<rt>$2</rt></ruby>");
+const plainJa  = s => s.replace(RUBY_RE, "$1");          // 給語音用，去掉標記
+
+/* 單詞本身的振り仮名：扣掉頭尾共用的假名，只標漢字那一段。
+   食べる／たべる → 食(た)べる   気持ち／きもち → 気持(きも)ち */
+function wordRuby(w, k){
+  let p = 0;
+  while (p < w.length && p < k.length && w[p] === k[p]) p++;
+  let i = 0;
+  while (i < w.length - p && i < k.length - p &&
+         w[w.length - 1 - i] === k[k.length - 1 - i]) i++;
+  const head  = w.slice(0, p);
+  const kanji = w.slice(p, w.length - i);
+  const tail  = w.slice(w.length - i);
+  const read  = k.slice(p, k.length - i);
+  if (!kanji || !read) return esc(w);
+  return esc(head) + "<ruby>" + esc(kanji) + "<rt>" + esc(read) + "</rt></ruby>" + esc(tail);
+}
+
 function sentHtml(wd){
   if (!wd.ex) return "";
   return '<div class="sent">' +
-    '<div class="j">' + esc(wd.ex.j) + "</div>" +
+    '<div class="j">' + rubyHtml(wd.ex.j) + "</div>" +
     '<div class="rj">' + esc(wd.ex.r) + "</div>" +
     '<div class="cn">' + esc(wd.ex.m) + "</div>" +
   "</div>";
@@ -834,7 +861,7 @@ function wireSentPlay(wd){
   if (!b) return;
   b.onclick = () => {
     if (!soundOn) toggleSound(true);
-    speak(wd.ex ? wd.ex.j : wd.k);
+    speak(wd.ex ? plainJa(wd.ex.j) : wd.k);
   };
 }
 
@@ -920,7 +947,7 @@ function meaningBlank(){
   cardEl.innerHTML =
     '<div class="eyebrow">提示</div>' +
     genkoHtml(current) +
-    (current.w !== current.k ? '<div class="written">' + esc(current.w) + "</div>" : "") +
+    (current.w !== current.k ? '<div class="written">' + wordRuby(current.w, current.k) + "</div>" : "") +
     '<div class="mean">' + esc(current.m) + "</div>" +
     (current.ex
       ? sentHtml(current) +
@@ -933,7 +960,7 @@ function meaningBlank(){
   wireSentPlay(current);
   actsEl.innerHTML = '<button class="btn primary" id="nx">下一張<kbd>空白鍵</kbd></button>';
   document.getElementById("nx").onclick = nextCard;
-  if (soundOn) speak(current.ex ? current.ex.j : current.k);
+  if (soundOn) speak(current.ex ? plainJa(current.ex.j) : current.k);
 }
 
 function answerMeaning(chosen){
@@ -957,7 +984,7 @@ function finishExam(ok, verdict, why){
   cardEl.innerHTML =
     '<div class="eyebrow">' + (ok ? "畢業了" : "再一輪") + "</div>" +
     genkoHtml(current) +
-    (current.w !== current.k ? '<div class="written">' + esc(current.w) + "</div>" : "") +
+    (current.w !== current.k ? '<div class="written">' + wordRuby(current.w, current.k) + "</div>" : "") +
     '<div class="mean">' + esc(current.m) + "</div>" +
     '<div class="verdict ' + (ok ? "ok" : "ng") + '">' + verdict + "</div>" +
     '<div class="note">' + why + "</div>";
