@@ -73,6 +73,10 @@ header{display:flex; align-items:center; gap:10px; padding:10px 0 0}
 .hgap{flex:1}
 .iconbtn.wide{width:auto; padding:0 12px; font-size:13px; font-weight:500}
 .iconbtn.wide.on{background:var(--kata); color:#fff; border-color:var(--kata)}
+.nudge{width:100%; text-align:left; padding:10px 14px; border-radius:10px;
+  border:1px dashed var(--kata); background:var(--kata-bg); color:var(--kata);
+  font-size:13px; font-weight:500}
+.nudge b{font-family:"Spline Sans Mono",monospace; font-size:14px}
 #wordview,#kanaview{display:flex; flex-direction:column; gap:11px}
 
 /* ── 五十音速成 ────────────────────────── */
@@ -297,6 +301,7 @@ footer{font-size:11px; color:var(--ink-faint); text-align:center; line-height:1.
   </header>
 
   <div id="wordview">
+  <button class="nudge" id="nudge" hidden></button>
   <div class="mgap">
     <div class="meter">
       <span id="m-all">0</span> 個音裡，你考過 <b id="m-lit">0</b> 個<span id="m-extra"></span>
@@ -656,11 +661,19 @@ function loadLocal(){
   }catch(e){ /* 無痕模式或被擋：就當成新的開始 */ }
 }
 function mergeRemote(remote){
-  if (!remote || !remote.w) return false;
+  if (!remote) return false;
   let changed = false;
-  for (const k in remote.w){
+  for (const k in (remote.w || {})){
     const r = remote.w[k], l = state.w[k];
     if (!l || (r.t || 0) > (l.t || 0)){ state.w[k] = r; changed = true; }
+  }
+  // 速成進度：同一個字取「答對次數比較多」的那筆
+  for (const k in (remote.kana || {})){
+    const r = remote.kana[k] || {}, l = kanaState(k);
+    if ((r.ok || 0) > l.ok){
+      setKana(k, { ok: r.ok || 0, miss: Math.max(l.miss, r.miss || 0) });
+      changed = true;
+    }
   }
   return changed;
 }
@@ -672,7 +685,7 @@ function save(){
   saveTimer = setTimeout(async () => {
     if (saving) { save(); return; }
     saving = true;
-    try{ await dbRef.set({ v:1, w:state.w, upd:state.upd }); }
+    try{ await dbRef.set({ v:1, w:state.w, kana:state.kana || {}, upd:state.upd }); }
     catch(e){ note("同步沒成功，進度還在這台裝置上。"); }
     saving = false;
   }, 1200);
@@ -1193,6 +1206,7 @@ document.getElementById("exp").onclick = async () => {
   const payload = JSON.stringify({
     app: "原來這樣寫", v: 1, 匯出時間: new Date().toISOString(),
     認得的音: lit.sort(), 認得幾個音: lit.length,
+    五十音速成: state.kana || {},
     詞進度: state.w
   }, null, 2);
   const name = "原來這樣寫-進度-" +
@@ -1234,9 +1248,11 @@ document.getElementById("imp").onclick = () => {
       try{
         const p = JSON.parse(String(fr.result));
         const w = p.詞進度 || p.w;
-        if (!w) throw 0;
-        mergeRemote({ w });
+        const kana = p.五十音速成 || p.kana;
+        if (!w && !kana) throw 0;
+        mergeRemote({ w: w || {}, kana: kana || {} });
         save(); paintMeter(); paintGojuon();
+        if (!kanaView.hidden) renderRows(); else paintSprintNudge();
         note("匯入完成，已經跟原本的進度合併（同一個詞取比較新的那筆）。");
       }catch(e){ note("這個檔讀不出來。要的是這個 app 匯出的 .json 檔。"); }
     };
@@ -1297,12 +1313,24 @@ function setKana(k, patch){
   state.kana[k] = Object.assign(kanaState(k), patch);
 }
 const rowDone = row => row.list.every(x => kanaState(x[0]).ok >= 2);
+const sprintDone = () => KANA_ROWS.every(rowDone);
+const rowsLeft = () => KANA_ROWS.filter(r => !rowDone(r)).length;
 const learned = () => KANA_ALL.filter(x => kanaState(x[0]).ok >= 1);
 
-function showKana(on){
+function showKana(on, remember){
   wordView.hidden = on; kanaView.hidden = !on;
   document.getElementById("mode-kana").classList.toggle("on", on);
-  if (on) renderRows();
+  if (remember){ state.view = on ? "kana" : "words"; save(); }
+  if (on) renderRows(); else paintSprintNudge();
+}
+
+/* 單詞模式裡的提醒：速成還沒跑完就講出來，不要讓它消失得不明不白 */
+function paintSprintNudge(){
+  const el = document.getElementById("nudge");
+  if (!el) return;
+  const left = rowsLeft();
+  el.hidden = left === 0;
+  if (left) el.innerHTML = "五十音速成還有 <b>" + left + "</b> 行沒跑　→";
 }
 
 /* 行選單 */
@@ -1432,7 +1460,8 @@ function quizDone(){
   document.getElementById("nx2").onclick = renderRows;
 }
 
-document.getElementById("mode-kana").onclick = () => showKana(kanaView.hidden);
+document.getElementById("mode-kana").onclick = () => showKana(kanaView.hidden, true);
+document.getElementById("nudge").onclick = () => showKana(true, true);
 
 /* ── 開機 ── */
 loadLocal();
@@ -1441,7 +1470,11 @@ toggleSound(soundOn);
 paintMeter();
 paintGojuon();
 nextCard();
-// 還沒學過任何假名 → 先進速成。字都不認得，刷單詞沒有意義。
-showKana(!Object.keys(state.kana || {}).length);
+/* 開機看哪一邊：
+   你自己切過模式 → 尊重你的選擇；
+   沒切過 → 速成還沒跑完就進速成。
+   （原本寫成「有沒有學過任何假名」，所以跑完一行就被踢回單詞模式，
+     看起來像版本回滾。） */
+showKana(state.view ? state.view === "kana" : !sprintDone());
 initSync();
 </script>
