@@ -50,6 +50,9 @@
 }
 
 *{box-sizing:border-box}
+/* 自己補：artifact 外層有這條，GitHub Pages 和本機檔案沒有。
+   少了它，下面 #wordview{display:flex} 會蓋掉 hidden，兩個模式疊在一起。 */
+[hidden]{display:none !important}
 body{
   margin:0; background:var(--paper); color:var(--ink);
   font-family:"Noto Sans TC","PingFang TC","Hiragino Sans TC",system-ui,sans-serif;
@@ -68,6 +71,40 @@ header{display:flex; align-items:center; gap:10px; padding:10px 0 0}
 .brand small{display:block; font-family:"Spline Sans Mono",monospace; font-size:9.5px;
   letter-spacing:.18em; color:var(--ink-faint); text-transform:uppercase; font-weight:500; margin-top:1px}
 .hgap{flex:1}
+.iconbtn.wide{width:auto; padding:0 12px; font-size:13px; font-weight:500}
+.iconbtn.wide.on{background:var(--kata); color:#fff; border-color:var(--kata)}
+#wordview,#kanaview{display:flex; flex-direction:column; gap:11px}
+
+/* ── 五十音速成 ────────────────────────── */
+.rows{display:grid; grid-template-columns:repeat(2,1fr); gap:9px}
+.rowcard{padding:13px 14px; border-radius:11px; border:1px solid var(--grid-soft);
+  background:var(--card); display:flex; flex-direction:column; gap:5px; text-align:left}
+.rowcard b{font-family:"Klee One","Hiragino Sans",serif; font-size:16px; font-weight:600}
+.rowcard em{font-style:normal; font-family:"Klee One","Hiragino Sans",serif;
+  font-size:15px; color:var(--ink-faint); letter-spacing:.1em}
+.rowcard i{font-style:normal; font-size:11px; color:var(--ink-faint)}
+.rowcard.done{border-color:var(--kata); background:var(--kata-bg)}
+.rowcard.done i{color:var(--kata)}
+.rowcard.done em{color:var(--kata)}
+
+.derive{display:flex; align-items:center; justify-content:center; gap:clamp(8px,3vw,18px);
+  margin:10px 0 0; width:100%}
+.derive .src,.derive .dst{display:flex; flex-direction:column; align-items:center; gap:4px}
+.derive .glyph{font-family:"Klee One","Hiragino Sans",serif; line-height:1;
+  font-size:clamp(46px,15vw,66px); font-weight:400}
+.derive .src .glyph{color:var(--ink-faint)}
+.derive .dst .glyph{color:var(--ink); font-weight:600}
+.derive .lab{font-size:10.5px; color:var(--ink-faint); letter-spacing:.08em}
+.derive .arrow{font-size:20px; color:var(--grid); padding-bottom:16px}
+.bigr{font-family:"Spline Sans Mono",monospace; font-size:clamp(22px,6.6vw,28px);
+  font-weight:600; color:var(--oto); margin:12px 0 0; letter-spacing:.04em}
+.why{margin:12px 0 0; font-size:13px; line-height:1.75; color:var(--ink-soft);
+  text-align:center; max-width:32ch; text-wrap:balance}
+.why em{font-style:normal; color:var(--warn); font-weight:500}
+.kq{font-family:"Klee One","Hiragino Sans",serif; font-size:clamp(66px,21vw,96px);
+  font-weight:600; line-height:1; margin:10px 0 0}
+.backlink{align-self:flex-start; font-size:12.5px; color:var(--ink-soft);
+  padding:6px 0; background:none; border:none}
 .iconbtn{width:38px; height:38px; display:grid; place-items:center; border-radius:10px;
   font-size:16px; color:var(--ink-soft); background:var(--card); border:1px solid var(--grid-soft)}
 .iconbtn[aria-pressed="true"]{color:var(--oto); border-color:var(--oto); background:var(--oto-bg)}
@@ -254,11 +291,13 @@ footer{font-size:11px; color:var(--ink-faint); text-align:center; line-height:1.
   <header>
     <div class="brand">原來這樣寫<small>oto → katachi</small></div>
     <div class="hgap"></div>
+    <button class="iconbtn wide" id="mode-kana" title="五十音速成">速成</button>
     <button class="iconbtn" id="snd" aria-pressed="false" title="日語朗讀（預設關）">🔇</button>
     <button class="iconbtn" id="thm" title="切換深／淺色">◐</button>
   </header>
 
-  <div>
+  <div id="wordview">
+  <div class="mgap">
     <div class="meter">
       <span id="m-all">0</span> 個音裡，你考過 <b id="m-lit">0</b> 個<span id="m-extra"></span>
     </div>
@@ -279,6 +318,10 @@ footer{font-size:11px; color:var(--ink-faint); text-align:center; line-height:1.
       <span><i></i>還沒出現</span>
     </div>
   </details>
+
+  </div><!-- /wordview -->
+
+  <div id="kanaview" hidden></div>
 
   <details class="panel">
     <summary>進度與資料</summary>
@@ -525,6 +568,73 @@ WORDS.forEach(wd => {
   wd.bases.forEach(b => (KANA_WORDS[b] = KANA_WORDS[b] || []).push(wd.w));
 });
 const CORPUS_KANA = Object.keys(KANA_WORDS);
+
+/* ══════════════════════════════════════════════════════
+   第 7 層：五十音速成（字源法）
+   平假名是漢字草書簡化來的，不是「長得像」，是歷史上直接演變。
+   繁中母語者走得了這條路，英文母語者走不了——他們只能用
+   「き 像一把 key」那種外加的聯想。
+   字源資料來源：中文維基 + 粵文維基，兩邊 46 個完全一致。
+   ══════════════════════════════════════════════════════ */
+const KANA_ROWS = [
+ {n:"あ行", list:[
+  ["あ","安","a", "「安」草寫，宀和女揉成一團。"],
+  ["い","以","i", "「以」的左半邊，兩筆。"],
+  ["う","宇","u", "「宇」只留上面的宀。"],
+  ["え","衣","e", "「衣」草寫。"],
+  ["お","於","o", "「於」草寫。<em>お 和 あ 都有一個結，お 右上多一點。</em>"]]},
+ {n:"か行", list:[
+  ["か","加","ka","「加」的「力」留著，「口」縮成右邊那一點。"],
+  ["き","幾","ki","「幾」草寫。<em>き 比 さ 多一橫。</em>"],
+  ["く","久","ku","「久」的第一撇。"],
+  ["け","計","ke","「計」的言字旁豎起來，右邊是「十」。"],
+  ["こ","己","ko","「己」只留上下兩橫。"]]},
+ {n:"さ行", list:[
+  ["さ","左","sa","「左」草寫。"],
+  ["し","之","shi","「之」一筆拉到底。"],
+  ["す","寸","su","「寸」草寫，最後那一鉤繞成圈。"],
+  ["せ","世","se","「世」少掉一豎。"],
+  ["そ","曽","so","「曽」草寫。"]]},
+ {n:"た行", list:[
+  ["た","太","ta","「太」拆成左右兩半。"],
+  ["ち","知","chi","「知」的左半「矢」。<em>ち 和 さ 方向相反。</em>"],
+  ["つ","川","tsu","「川」橫過來寫，一筆帶過。"],
+  ["て","天","te","「天」上面兩橫連成一筆。"],
+  ["と","止","to","「止」草寫。"]]},
+ {n:"な行", list:[
+  ["な","奈","na","「奈」草寫，上面的「大」變成左上那兩筆。"],
+  ["に","仁","ni","「仁」＝人字旁＋二，整個形狀都留著。"],
+  ["ぬ","奴","nu","「奴」＝女＋又。<em>所以 ぬ 比 め 多一個圈——那個圈就是「又」。</em>"],
+  ["ね","祢","ne","「祢」的示字旁（礻）。"],
+  ["の","乃","no","「乃」一筆繞下來。這個你本來就看得出來。"]]},
+ {n:"は行", list:[
+  ["は","波","ha","「波」的三點水變成左邊那一豎。"],
+  ["ひ","比","hi","「比」的左半。"],
+  ["ふ","不","fu","「不」草寫散開。"],
+  ["へ","部","he","「部」的右耳旁（阝）。"],
+  ["ほ","保","ho","「保」的人字旁＋呆。<em>は 加一橫就是 ほ。</em>"]]},
+ {n:"ま行", list:[
+  ["ま","末","ma","「末」草寫。"],
+  ["み","美","mi","「美」草寫。"],
+  ["む","武","mu","「武」草寫。"],
+  ["め","女","me","「女」草寫。<em>跟 ぬ 的差別只在那個圈。</em>"],
+  ["も","毛","mo","「毛」轉個方向。"]]},
+ {n:"や行", list:[
+  ["や","也","ya","「也」草寫。"],
+  ["ゆ","由","yu","「由」草寫，中間那一豎繞成圈。"],
+  ["よ","与","yo","「与」草寫。"]]},
+ {n:"ら行", list:[
+  ["ら","良","ra","「良」的上半。"],
+  ["り","利","ri","「利」的右半「刂」。"],
+  ["る","留","ru","「留」草寫，最後收成一個圈。"],
+  ["れ","礼","re","「礼」的示字旁（礻）。<em>れ・ね 左邊一樣，就是因為來源漢字都有礻。</em>"],
+  ["ろ","呂","ro","「呂」草寫。<em>ろ 和 る 只差最後有沒有收成圈。</em>"]]},
+ {n:"わ行", list:[
+  ["わ","和","wa","「和」的禾字旁，草寫後跟 れ・ね 的礻長得一樣——這三個難分就是這個原因。"],
+  ["を","遠","wo","「遠」草寫。<em>現代日文只拿它當助詞，唸 o 不唸 wo。</em>"],
+  ["ん","无","n", "「无」草寫。"]]}
+];
+const KANA_ALL = KANA_ROWS.flatMap(r => r.list);
 
 /* ══════════════════════════════════════════════════════
    第 2 層：進度（localStorage 立即寫；claude db 跨裝置同步）
@@ -1145,6 +1255,18 @@ document.getElementById("rst").onclick = () => {
 addEventListener("keydown", e => {
   if (e.target && e.target.matches && e.target.matches("input,textarea")) return;
   const k = e.key;
+  if (!kanaView.hidden){                       // 速成模式
+    if (k === " " || k === "Enter"){
+      const b = document.getElementById("nx2");
+      if (b){ e.preventDefault(); b.click(); }
+    } else if (/^[1-4]$/.test(k)){
+      const b = kanaView.querySelectorAll(".opt")[+k - 1];
+      if (b){ e.preventDefault(); b.click(); }
+    } else if (k === "2" && document.getElementById("again")){
+      e.preventDefault(); document.getElementById("again").click();
+    } else if (k === "Escape"){ e.preventDefault(); renderRows(); }
+    return;
+  }
   if (k === " " || k === "Enter"){
     if (mode === "front"){ e.preventDefault(); reveal(); }
     else if (mode === "result"){ e.preventDefault(); nextCard(); }
@@ -1161,6 +1283,157 @@ addEventListener("keydown", e => {
   }
 });
 
+/* ══════════════════════════════════════════════════════
+   五十音速成：教 5 個 → 馬上考這 5 個（混入學過的）
+   方向是「形 → 音」，因為她缺的是看到字唸不出來。
+   ══════════════════════════════════════════════════════ */
+const kanaView = document.getElementById("kanaview");
+const wordView = document.getElementById("wordview");
+let kv = null;   // 速成當下的狀態
+
+function kanaState(k){ const x = (state.kana || {})[k] || {}; return { ok:x.ok||0, miss:x.miss||0 }; }
+function setKana(k, patch){
+  state.kana = state.kana || {};
+  state.kana[k] = Object.assign(kanaState(k), patch);
+}
+const rowDone = row => row.list.every(x => kanaState(x[0]).ok >= 2);
+const learned = () => KANA_ALL.filter(x => kanaState(x[0]).ok >= 1);
+
+function showKana(on){
+  wordView.hidden = on; kanaView.hidden = !on;
+  document.getElementById("mode-kana").classList.toggle("on", on);
+  if (on) renderRows();
+}
+
+/* 行選單 */
+function renderRows(){
+  kv = null;
+  const n = KANA_ALL.filter(x => kanaState(x[0]).ok >= 2).length;
+  kanaView.innerHTML =
+    '<div class="meter">46 個平假名，你認得 <b>' + n + '</b> 個</div>' +
+    '<div class="track"><i style="width:' + (n / 46 * 100) + '%"></i></div>' +
+    '<div class="card" style="min-height:auto; padding:14px">' +
+      '<div class="why" style="margin:0; max-width:34ch">平假名是漢字的草書簡化來的。' +
+      '你已經認得那些漢字——<em>這條路英文母語者走不了</em>。<br>一行五個字，教完馬上考。</div>' +
+    "</div>" +
+    '<div class="rows">' + KANA_ROWS.map((r, i) => {
+      const done = rowDone(r);
+      return '<button class="rowcard' + (done ? " done" : "") + '" data-row="' + i + '">' +
+        "<b>" + esc(r.n) + "</b>" +
+        "<em>" + r.list.map(x => esc(x[0])).join("") + "</em>" +
+        "<i>" + (done ? "✓ 過了" : r.list.length + " 個字") + "</i></button>";
+    }).join("") + "</div>";
+  [...kanaView.querySelectorAll(".rowcard")].forEach(b => {
+    b.onclick = () => startRow(+b.dataset.row);
+  });
+}
+
+/* 教學 */
+function startRow(i){
+  kv = { row: KANA_ROWS[i], at: 0, phase: "teach", quiz: [], qi: 0, wrong: 0 };
+  teachStep();
+}
+function teachStep(){
+  const [k, src, r, why] = kv.row.list[kv.at];
+  setKana(k, { ok: kanaState(k).ok });   // 標記見過
+  kanaView.innerHTML =
+    '<button class="backlink" id="bk">← 回到行列表</button>' +
+    '<div class="card">' +
+      '<div class="eyebrow">' + esc(kv.row.n) + "　" + (kv.at + 1) + " / " + kv.row.list.length + "</div>" +
+      '<div class="derive">' +
+        '<div class="src"><div class="glyph">' + esc(src) + '</div><div class="lab">你認得的漢字</div></div>' +
+        '<div class="arrow">→</div>' +
+        '<div class="dst"><div class="glyph">' + esc(k) + '</div><div class="lab">草寫之後</div></div>' +
+      "</div>" +
+      '<div class="bigr">' + esc(r) + "</div>" +
+      '<div class="why">' + why + "</div>" +
+    "</div>" +
+    '<div class="acts"><button class="btn primary" id="nx2">' +
+      (kv.at + 1 < kv.row.list.length ? "下一個" : "好了，考我") +
+      "<kbd>空白鍵</kbd></button></div>";
+  document.getElementById("bk").onclick = renderRows;
+  document.getElementById("nx2").onclick = () => {
+    kv.at++;
+    if (kv.at < kv.row.list.length) teachStep(); else startQuiz();
+  };
+  if (soundOn) speak(k);
+}
+
+/* 測驗：這一行 5 個，各考一次，再混 3 題學過的 */
+function startQuiz(){
+  const mine = shuffle(kv.row.list.slice());
+  const old  = shuffle(learned().filter(x => !kv.row.list.includes(x))).slice(0, 3);
+  kv.quiz = shuffle(mine.concat(old));
+  kv.qi = 0; kv.wrong = 0; kv.phase = "quiz";
+  quizStep();
+}
+function quizStep(){
+  if (kv.qi >= kv.quiz.length) return quizDone();
+  const item = kv.quiz[kv.qi];
+  const [k, , r] = item;
+  const wrong = shuffle(KANA_ALL.filter(x => x[2] !== r)).slice(0, 3).map(x => x[2]);
+  const opts = shuffle([r, ...wrong]);
+  kanaView.innerHTML =
+    '<button class="backlink" id="bk">← 回到行列表</button>' +
+    '<div class="card">' +
+      '<div class="eyebrow">考 ' + (kv.qi + 1) + " / " + kv.quiz.length + "</div>" +
+      '<div class="kq">' + esc(k) + "</div>" +
+      '<div class="ask">這個字唸什麼？</div>' +
+    "</div>" +
+    '<div class="acts"><div class="opts">' + opts.map((o, i) =>
+      '<button class="opt" data-r="' + esc(o) + '"><span>' + esc(o) + "</span><kbd>" + (i + 1) + "</kbd></button>"
+    ).join("") + "</div></div>";
+  document.getElementById("bk").onclick = renderRows;
+  [...kanaView.querySelectorAll(".opt")].forEach(b => {
+    b.onclick = () => answerKana(item, b.dataset.r);
+  });
+}
+function answerKana(item, chosen){
+  const [k, src, r, why] = item;
+  const ok = chosen === r;
+  if (ok) setKana(k, { ok: kanaState(k).ok + 1 });
+  else { setKana(k, { ok: 0, miss: kanaState(k).miss + 1 }); kv.wrong++; }
+  save();
+  kanaView.innerHTML =
+    '<div class="card">' +
+      '<div class="eyebrow">' + (ok ? "對" : "再看一次") + "</div>" +
+      '<div class="derive">' +
+        '<div class="src"><div class="glyph">' + esc(src) + '</div><div class="lab">來源漢字</div></div>' +
+        '<div class="arrow">→</div>' +
+        '<div class="dst"><div class="glyph">' + esc(k) + '</div><div class="lab">' + esc(r) + "</div></div>" +
+      "</div>" +
+      '<div class="verdict ' + (ok ? "ok" : "ng") + '">' +
+        (ok ? "✓ " + esc(r) : "✗ 是 " + esc(r) + "，不是 " + esc(chosen)) + "</div>" +
+      (ok ? "" : '<div class="why">' + why + "</div>") +
+    "</div>" +
+    '<div class="acts"><button class="btn primary" id="nx2">下一題<kbd>空白鍵</kbd></button></div>';
+  document.getElementById("nx2").onclick = () => { kv.qi++; quizStep(); };
+  if (soundOn) speak(k);
+  kv.phase = "quizresult";
+}
+function quizDone(){
+  const done = rowDone(kv.row);
+  kv.phase = "done";
+  kanaView.innerHTML =
+    '<div class="card">' +
+      '<div class="eyebrow">' + esc(kv.row.n) + "</div>" +
+      '<div class="kq" style="font-size:clamp(36px,11vw,52px)">' +
+        kv.row.list.map(x => esc(x[0])).join(" ") + "</div>" +
+      '<div class="verdict ' + (kv.wrong ? "ng" : "ok") + '">' +
+        (kv.wrong ? "錯了 " + kv.wrong + " 題" : "✓ 全對") + "</div>" +
+      '<div class="why">' + (done
+        ? "這一行過了。"
+        : "同一個字要連續答對兩次才算過，再來一輪就好。") + "</div>" +
+    "</div>" +
+    '<div class="acts">' +
+      '<button class="btn" id="again">再考一輪<kbd>2</kbd></button>' +
+      '<button class="btn primary" id="nx2">回行列表<kbd>空白鍵</kbd></button></div>';
+  document.getElementById("again").onclick = startQuiz;
+  document.getElementById("nx2").onclick = renderRows;
+}
+
+document.getElementById("mode-kana").onclick = () => showKana(kanaView.hidden);
+
 /* ── 開機 ── */
 loadLocal();
 try{ if (localStorage.getItem(LS_KEY + "-snd") === "1") soundOn = true; }catch(e){}
@@ -1168,5 +1441,7 @@ toggleSound(soundOn);
 paintMeter();
 paintGojuon();
 nextCard();
+// 還沒學過任何假名 → 先進速成。字都不認得，刷單詞沒有意義。
+showKana(!Object.keys(state.kana || {}).length);
 initSync();
 </script>
